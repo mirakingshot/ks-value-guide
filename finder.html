@@ -6,7 +6,7 @@
 <input type="search" id="q" list="items" placeholder="Start typing an item, e.g. Truegold" autocomplete="off"><datalist id="items"></datalist>
 <div class="quick" id="quick"></div></div>
 <div id="result"></div>
-<p class="note">Packs are ranked by ratio: what everything inside is worth at regular pack rates, divided by the price. "Item share" is how much of that worth comes from the item you picked, so a high ratio with a small share means the deal is mostly other things. Shops are ranked by "% of best": how close the item comes to the best $ per token in that shop (or that tier of it), since tokens from different shops can't be compared directly. Event packs and shops only count while their event is running in the events tab; a pop-up with no event counts when its "available" column is marked.</p></main>
+<p class="note">Packs are ranked by ratio: what everything inside is worth at regular pack rates, divided by the price. "Item share" is how much of that worth comes from the item you picked, so a high ratio with a small share means the deal is mostly other things. Shops are ranked by "% of best": how close the item comes to the best $ per token in that shop (or that tier of it), since tokens from different shops can't be compared directly. Event packs and shops only count while their event is running in the events tab; every pack on the Pop-up packs page counts.</p></main>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
@@ -20,8 +20,8 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
 
   // What is on sale right now
   const regular = scorePacks(m, packs).map(p => ({ ...p, where: "Regular pack", href: "packs.html?pack=" + encodeURIComponent(p.name) }));
-  const livePopups = scorePacks(m, popups.filter(p => p.event || p.recurring ? running(p.event || p.recurring) : p.available))
-    .map(p => ({ ...p, where: p.event || p.recurring || "Pop-up", href: p.event || p.recurring ? evPage(p) : "popups.html" }));
+  const livePopups = scorePacks(m, popups.filter(p => p.event || p.recurring ? running(p.event || p.recurring) : true))
+    .map(p => ({ ...p, where: p.event || p.recurring || "Pop-up", href: p.event || p.recurring ? evPage(p) : "popups.html?pack=" + encodeURIComponent(p.name) }));
   const allPacks = [...regular, ...livePopups];
   const liveShops = shops.filter(s => s.event || s.recurring ? running(s.event || s.recurring) : true)
     .map(s => ({ ...s, where: s.event || s.recurring || "Permanent shop", href: s.event || s.recurring ? evPage(s) : "shops.html#" + slug(s.name) }));

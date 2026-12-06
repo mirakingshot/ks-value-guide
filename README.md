@@ -13,7 +13,7 @@ Import `data/values.csv`, `data/shops.csv`, `data/popups.csv`, `data/featured.cs
 - **shops**: shop, item, tokens, plus optional event, recurring, qty, tier. One row per shop item. A new shop name starts a new table. `qty` is how many units one purchase gives (blank means 1); when any item in a table has a qty other than 1, a Qty column appears and value per token uses the whole purchase. `tier` splits a shop into separate tables on the same page, one per tier, in the order the tiers first appear (repeat the items on new rows for each tier with that tier's token cost). Ranks and "% of best" are worked out within each tier. Put an x in an optional `pick` column to tag an item "Mira's pick", and in an optional `f2p` column to tag it "Mira's F2P pick" (both can be marked). The tags show on the shop tables and the Item finder whatever the value ranking says, and tagged items are never faded.
 - **featured**: title, description, url, badge (optional `event` column too). If the url is an event page (event.html?e=Halloween) or the `event` column names an event with dates in the `events` tab, the button shows its active, upcoming or ended tag, and ended events are greyed and listed last. Each row becomes a big button on the dashboard under Special event pack valuations. url can be a page in this site (popups.html) or a full link; badge is optional (e.g. Ends Nov 7).
 - **packs** (optional): regular packs, see [Regular packs and base values](#regular-packs-and-base-values).
-- **popups**: pack, price, limit, item, qty, plus optional event, recurring or available. One row per item in the pack; repeat the pack name and price on each row. A pack with a `recurring` event name shows on that recurring event's page instead of the Pop-up packs page.
+- **popups**: pack, price, limit, item, qty, plus optional event, recurring or group. One row per item in the pack; repeat the pack name and price on each row. A pack with a `recurring` event name shows on that recurring event's page instead of the Pop-up packs page.
 
 Then for each tab: File > Share > Publish to web > pick the tab > Comma-separated values (.csv) > Publish. Paste each link into `config.js` and commit once. After that, editing cells updates the site (Google refreshes published sheets every few minutes).
 
@@ -53,7 +53,7 @@ Example rows:
 - every regular pack, plus every pack on sale right now, ranked by ratio, with the item's share of each pack's worth;
 - every shop open right now that sells it, ranked by "% of best" within its shop or tier.
 
-Event and recurring packs and shops count only while their event is active in the `events` tab. A pop-up pack with no event counts when its row has an x in an optional `available` column in the popups tab. Permanent shops always count. The page can be linked to a specific item with `finder.html?item=Truegold`.
+Event and recurring packs and shops count only while their event is active in the `events` tab. Every pack on the Pop-up packs page (no event or recurring name) always counts. Permanent shops always count. The page can be linked to a specific item with `finder.html?item=Truegold`.
 
 ## Pack builder
 `build.html` lets visitors type items from the masterlist plus a total price and see the pack's worth and ratio at baseline. It uses the `values` tab, so it needs no extra setup.
