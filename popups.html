@@ -19,7 +19,10 @@ Promise.all([unitValues(), get("popups")]).then(([m, { popups: all }]) => {
     return;
   }
   const box = document.getElementById("t");
-  render(box, famCols, rows, true, ["Pop-up packs", `${scored.length} pack${scored.length === 1 ? "" : "s"}${rows.length < scored.length ? ` in ${rows.length} group${rows.length === 1 ? "" : "s"}` : ""}, compared with the same contents at regular pack prices. Search by pack or item, and click a pack to see what is inside.`], ["ratio", -1], famDetail);
+  const want = new URLSearchParams(location.search).get("pack");
+  render(box, famCols, rows, true, ["Pop-up packs", `${scored.length} pack${scored.length === 1 ? "" : "s"}${rows.length < scored.length ? ` in ${rows.length} group${rows.length === 1 ? "" : "s"}` : ""}, compared with the same contents at regular pack prices. Search by pack or item, and click a pack to see what is inside.`], ["ratio", -1], famDetail, want ? r => r.variants.some(v => v.name === want) : null);
+  // Opened from the Item finder: scroll to that pack
+  if (want) box.querySelector('.chev[aria-expanded="true"]')?.closest("tr").scrollIntoView({ block: "center" });
   box.querySelector("input").placeholder = "Search packs or items";
 });
 </script></body></html>
