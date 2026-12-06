@@ -19,7 +19,7 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] }))]).then(([m,
   const rows = packFamilies(scored);
 
   const cols = [
-    { key: "find", label: "Pack", sort: r => r.name.toLowerCase(), text: r => `<span class="stack"><span>${esc(r.name)}</span>${r.variants.length > 1 ? `<span class="dim">${r.variants.length} options</span>` : ""}</span>` },
+    { key: "find", label: "Pack", sort: r => r.name.toLowerCase(), text: r => `<span class="stack"><span>${esc(r.name)}</span>${famSummary(r) ? `<span class="dim">${famSummary(r)}</span>` : ""}</span>` },
     { key: "category", label: "Category", text: r => `<span class="pill ${hue(r.category)}">${esc(r.category)}</span>` },
     { key: "lo", label: "Price", text: r => range(r.lo, r.hi) },
     { key: "best", label: "Best ratio", text: r => `<span class="strong">${r.best.toFixed(2)}x</span>` },

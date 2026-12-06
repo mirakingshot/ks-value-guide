@@ -193,7 +193,7 @@ function header(active) {
     <p class="tagline">built on #1584 pack data</p></aside>`);
   document.querySelector("main").insertAdjacentHTML("afterbegin",
     `<p class="eyebrow">Mira’s KS Value Guide</p><h1>${cur[1]}</h1><p class="sub">${cur[3]}</p><div class="stats" id="stats"></div>`);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<footer class="credits">made with love by <a href="https://mirakingshot.github.io/">Mira [221330479]</a></footer>`);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<footer class="credits">made with love by <a href="https://mirakingshot.github.io/">Mira [238339221]</a></footer>`);
   eventBell();
 }
 
@@ -303,24 +303,27 @@ const packCols = [
   { key: "v", label: "Verdict", hero: true, sort: r => r.ratio, text: r => { const [t, c] = verdict(r); return `<span class="pill ${c}">${t}</span>`; } }
 ];
 
-// Pack families: variations you pick one of. Packs share a family when they have the same "group" column,
-// or when two or more are named "Family - Option". Takes scorePacks rows, returns one row per family.
+// Pack families: variations you pick one of at each price. Packs share a family when they have the same "group" column,
+// or when two or more are named "Family - Option" (or "Family ~ Option"). Takes scorePacks rows, returns one row per family.
 function packFamilies(scored) {
-  const prefix = n => n.includes(" - ") ? n.slice(0, n.indexOf(" - ")).trim() : "";
+  const cut = n => { const i = n.search(/ [-~–] /); return i > 0 ? i : -1; };
+  const prefix = n => cut(n) > 0 ? n.slice(0, cut(n)).trim() : "";
   const count = {};
   scored.forEach(r => { const p = prefix(r.name); if (p) count[p] = (count[p] || 0) + 1; });
   const fams = new Map();
   scored.forEach(r => {
     const g = r.group || (count[prefix(r.name)] > 1 ? prefix(r.name) : r.name);
     if (!fams.has(g)) fams.set(g, { name: g, category: r.category || "Other", variants: [] });
-    const option = r.name !== g && r.name.startsWith(g) ? r.name.slice(g.length).replace(/^\s*[-–:]\s*/, "") : r.name;
+    const option = r.name !== g && r.name.startsWith(g) ? r.name.slice(g.length).replace(/^\s*[-–~:]\s*/, "") : r.name;
     fams.get(g).variants.push({ ...r, option: option || r.name });
   });
   return [...fams.values()].map(f => {
     const prices = f.variants.map(v => v.price).filter(isFinite), worths = f.variants.map(v => v.worth);
     const items = [...new Set(f.variants.flatMap(v => v.lines.map(l => l.item)))];
     const top = f.variants.reduce((a, v) => (v.ratio || 0) > (a.ratio || 0) ? v : a, f.variants[0]);
-    return { ...f, items, top, lo: Math.min(...prices), hi: Math.max(...prices), wlo: Math.min(...worths), whi: Math.max(...worths),
+    // One price level per distinct price, cheapest first; you pick one option in each
+    const levels = [...new Set(prices)].sort((a, b) => a - b).map(p => ({ price: p, variants: f.variants.filter(v => v.price === p) }));
+    return { ...f, items, top, levels, lo: Math.min(...prices), hi: Math.max(...prices), wlo: Math.min(...worths), whi: Math.max(...worths),
       best: top.ratio || 0, ratio: top.ratio || 0, missing: [...new Set(f.variants.flatMap(v => v.missing))],
       base: [...new Set(f.variants.flatMap(v => v.lines.filter(l => l.base).map(l => l.item)))],
       find: [f.name, ...f.variants.map(v => v.name), ...items].join(" | ").toLowerCase() };
@@ -329,20 +332,27 @@ function packFamilies(scored) {
 const money = n => "$" + n.toFixed(2);
 const range = (lo, hi) => lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`;
 const itemChips = lines => lines.map(l => `<span class="ct"><img src="${itemImg(l.item)}" alt="" width="20" height="20" loading="lazy"><b>${l.qty.toLocaleString()}</b> ${esc(l.item)}${l.base ? ' <span class="pill green">base</span>' : ""}</span>`).join("");
-// Expanded family row: one pack shows its full breakdown; several show the options side by side
+// Short label under a family's name, e.g. "pick 1 of 10" or "2 prices · 5 options"
+const famSummary = r => r.variants.length < 2 ? "" : r.levels.length === 1 ? `pick 1 of ${r.variants.length}` : `${r.levels.length} prices · ${r.variants.length} options`;
+// Expanded family row: one pack shows its full breakdown; several show the options side by side, one block per price
 function famDetail(f) {
   if (f.variants.length === 1) return packDetail(f.variants[0]);
-  const differ = f.variants.some(v => v.ratio < f.best), lim = f.variants[0].limit;
-  return `<div class="breakdown"><p class="dim">${f.lo === f.hi ? `Pick one of ${f.variants.length} options` : `${f.variants.length} options`}${lim ? ` (limit ${esc(lim)})` : ""}.${differ ? " The best value is marked." : ""}</p>` +
-    `<table class="opts"><thead><tr><th>Option</th><th>What's inside</th><th>Price</th><th>Worth</th><th>Ratio</th></tr></thead><tbody>` +
-    f.variants.map(v => { const [t, c] = verdict(v); return `<tr${differ && v.ratio === f.best ? ' class="best"' : ""}><td>${esc(v.option)}</td><td><div class="cts">${itemChips(v.lines)}</div></td><td>${money(v.price)}</td>` +
-      `<td>${fmt(v.worth, 2)}${v.missing.length ? ` <span class="dim" title="Unpriced: ${esc(v.missing.join(", "))}">(partial)</span>` : ""}</td><td><span class="strong">${v.ratio.toFixed(2)}x</span> <span class="pill ${c}">${t}</span></td></tr>`; }).join("") +
-    `</tbody></table></div>`;
+  const lim = f.variants[0].limit, multi = f.levels.length > 1;
+  const row = (v, best) => { const [t, c] = verdict(v); return `<tr${best ? ' class="best"' : ""}><td>${esc(v.option)}</td><td><div class="cts">${itemChips(v.lines)}</div></td><td>${money(v.price)}</td>` +
+    `<td>${fmt(v.worth, 2)}${v.missing.length ? ` <span class="dim" title="Unpriced: ${esc(v.missing.join(", "))}">(partial)</span>` : ""}</td><td><span class="strong">${v.ratio.toFixed(2)}x</span> <span class="pill ${c}">${t}</span></td></tr>`; };
+  const body = f.levels.map(L => {
+    const top = Math.max(...L.variants.map(v => v.ratio || 0)), differ = L.variants.some(v => v.ratio < top);
+    const head = multi ? `<tr class="lvl"><td colspan="5"><span class="pill grey">${money(L.price)}</span> ${L.variants.length > 1 ? `pick 1 of ${L.variants.length}` : "1 option"}</td></tr>` : "";
+    return `<tbody>${head}${L.variants.map(v => row(v, differ && v.ratio === top)).join("")}</tbody>`;
+  }).join("");
+  const intro = multi ? `You can pick one option at each price${lim ? ` (limit ${esc(lim)} each)` : ""}.` : `Pick one of ${f.variants.length} options${lim ? ` (limit ${esc(lim)})` : ""}.`;
+  return `<div class="breakdown"><p class="dim">${intro} The best value${multi ? " at each price" : ""} is marked when the options differ.</p>` +
+    `<table class="opts"><thead><tr><th>Option</th><th>What's inside</th><th>Price</th><th>Worth</th><th>Ratio</th></tr></thead>${body}</table></div>`;
 }
-// Columns for event and pop-up pack tables, one row per family
-const famName = r => `<span class="stack"><span>${esc(r.name)}${r.variants.some(v => v.sample) ? '<span class="tag">sample</span>' : ""}</span>${r.variants.length > 1 ? `<span class="dim">${r.lo === r.hi ? "pick 1 of " : ""}${r.variants.length}${r.lo === r.hi ? "" : " options"}</span>` : ""}</span>`;
+// Columns for event and pop-up pack tables, one row per family. The first column also carries the search text.
+const famName = r => `<span class="stack"><span>${esc(r.name)}${r.variants.some(v => v.sample) ? '<span class="tag">sample</span>' : ""}</span>${famSummary(r) ? `<span class="dim">${famSummary(r)}</span>` : ""}</span>`;
 const famCols = [
-  { key: "name", label: "Pack", text: famName },
+  { key: "find", label: "Pack", sort: r => r.name.toLowerCase(), text: famName },
   { key: "lo", label: "Price", text: r => range(r.lo, r.hi) },
   { key: "whi", label: "Worth at pack rates", text: r => range(r.wlo, r.whi) + (r.missing.length ? ` <span class="dim" title="Unpriced: ${esc(r.missing.join(", "))}">(partial)</span>` : "") },
   { key: "ratio", label: "Ratio", text: r => `${r.variants.length > 1 ? '<span class="dim">best </span>' : ""}<span class="strong">${r.ratio.toFixed(2)}x</span>` },
