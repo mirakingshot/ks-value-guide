@@ -216,3 +216,7 @@ button.chip{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
 .mpick.f2p{background:var(--teal-i)}
 .mpick svg{width:12px;height:12px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 @media(max-width:640px){.ranked:has(.mpicks){flex-wrap:wrap;row-gap:6px}.ranked:has(.mpicks) .item-name{flex:1;min-width:0}.ranked .mpicks{flex-basis:100%}}
+
+/* Price-level heading rows inside a pack family's option comparison */
+.opts tr.lvl td{padding-top:16px;font-weight:600;color:var(--ink);border-bottom:0}
+.opts tbody:first-of-type tr.lvl td{padding-top:6px}
