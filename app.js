@@ -138,7 +138,8 @@ const ITEM_IMAGES = {
   "troops health up ii (12hrs)": "healthup",
   "enemy troops attack down ii (12hrs)": "enemyatkdown",
   "enemy troops defense down ii (12hrs)": "enemydefdown",
-  "feast bag": "feastbag"
+  "feast bag": "feastbag",
+  "random governor charm material chest": "randomcharmchest"
 };
 // Item name with its picture in front; items without one get an empty slot so names stay lined up
 // Items without a picture yet get the "idk" placeholder; pass strict=true to get "" instead
