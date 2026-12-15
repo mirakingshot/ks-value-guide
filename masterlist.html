@@ -7,7 +7,25 @@
 <script>
 header("masterlist.html");
 unitValues().then(m => {
-  const rows = Object.entries(m).map(([item, v]) => ({ item, unit: v.unit, source: v.source, pack: v.pack }));
+  const rows = Object.entries(m).map(([item, v]) => ({ item, unit: v.unit, source: v.source, pack: v.pack, chest: v.chest }));
+  // What is inside a chest, from the chests tab, and how its value adds up
+  const pctTxt = c => +(c * 100).toFixed(3) + "%";
+  const chestDetail = r => {
+    const c = r.chest, odds = c.lines.some(l => l.chance != null), sure = c.lines.some(l => l.chance == null);
+    const intro = odds && sure ? "Some contents are guaranteed and the rest have a chance to drop." : odds ? "Contains one of the items below, with these chances." : "Every item below is guaranteed.";
+    const body = c.lines.map(l => `<tr><td>${itemName(l.item)}</td><td>${l.qty.toLocaleString()}</td><td>${l.chance == null ? '<span class="pill green">Guaranteed</span>' : pctTxt(l.chance)}</td>` +
+      `<td>${l.unit == null ? '<span class="pill amber">unpriced</span>' : fmt(l.unit)}</td><td>${l.worth == null ? '<span class="dim">-</span>' : `<span class="strong">${fmt(l.worth)}</span>`}</td></tr>`).join("");
+    const notes = [
+      odds && Math.abs(c.chanceTotal - 1) > 0.0005 ? `The chances add up to ${pctTxt(c.chanceTotal)}, not 100%.` : "",
+      c.missing.length ? `${esc(c.missing.join(", "))} ${c.missing.length === 1 ? "has" : "have"} no value yet, so the contents are only partly priced.` : "",
+      Math.abs(r.unit - c.unit) > 0.00005 ? `This chest is valued at ${fmt(r.unit)} by ${esc(r.source)}; its contents average ${fmt(c.unit)}.` : ""
+    ].filter(Boolean).map(t => `<p class="dim chest-note">${t}</p>`).join("");
+    return `<div class="breakdown"><p class="dim">${intro} Expected worth = chance × qty × value each, added up.</p>` +
+      `<table><thead><tr><th>Item</th><th>Qty</th><th>Chance</th><th>Value each</th><th>Expected worth</th></tr></thead><tbody>${body}</tbody>` +
+      `<tfoot><tr><td>Expected value of one chest</td><td></td><td></td><td></td><td>${fmt(c.unit)}</td></tr></tfoot></table>${notes}</div>`;
+  };
+  chestDetail.can = r => !!r.chest;
+  chestDetail.button = "?";
   stats([
     ["Items valued", rows.length, "list", ""],
     ["Source packs", new Set(rows.map(r => r.source)).size, "gift", "pink"],
@@ -19,6 +37,6 @@ unitValues().then(m => {
       ? `<a class="pill ${hue(r.source)}" href="packs.html?pack=${encodeURIComponent(r.pack)}" title="See this base pack">${esc(r.source)}</a>`
       : `<span class="pill ${hue(r.source)}">${esc(r.source)}</span>` },
     { key: "unit", label: "Baseline", hero: true, text: r => `<span class="strong">${fmt(r.unit)}</span>` }
-  ], rows, true, ["Item values", "Based on what regular packs charge for each item"]);
+  ], rows, true, ["Item values", "Based on what regular packs charge for each item. Click <strong>?</strong> on a chest to see what is inside."], undefined, chestDetail);
 });
 </script></body></html>

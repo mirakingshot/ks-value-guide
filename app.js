@@ -31,8 +31,20 @@ async function get(name) {
   const rows = await table(name);
   if (name === "events") return { events: rows.filter(r => r.event) };
   if (name === "values")
-    return { values: rows.filter(r => r.item).map(r => ({ item: r.item, qty: num(r.qty), usd: num(r.usd), source: r.source, superseded: /^(true|yes|1|x)$/i.test(r.superseded) })) };
+    return { values: rows.filter(r => r.item).map(r => ({ item: r.item, qty: num(r.qty), usd: num(r.usd), source: r.source, superseded: /^(true|yes|1|x)$/i.test(r.superseded),
+      basedOn: (r["based on"] || r.basedon || r.based_on || "").trim(), ratio: num(String(r.ratio || "").replace(/%$/, "")) / (/%\s*$/.test(r.ratio || "") ? 100 : 1) })) };
   if (name === "featured") return { featured: rows.filter(r => r.title) };
+  // chests tab: chest, item, qty, chance. A blank chance is guaranteed; a chance is a percent as the game shows it
+  // (0.5 or 0.5% both mean 0.5%).
+  if (name === "chests") {
+    const g = new Map();
+    for (const r of rows.filter(r => r.chest && r.item)) {
+      if (!g.has(r.chest)) g.set(r.chest, { name: r.chest, contents: [] });
+      const q = num(r.qty), ch = num(String(r.chance || "").replace(/%/g, ""));
+      g.get(r.chest).contents.push({ item: r.item, qty: q > 0 ? q : 1, chance: isFinite(ch) ? ch / 100 : null });
+    }
+    return { chests: [...g.values()] };
+  }
   const groups = new Map();
   const key = name === "shops" ? "shop" : "pack";
   const yes = v => /^(true|yes|1|x)$/i.test(v || "");
@@ -52,40 +64,113 @@ window.addEventListener("unhandledrejection", e =>
   document.querySelector("main").insertAdjacentHTML("afterbegin",
     `<p class="bad">Couldn't load the data: ${e.reason.message}. Check the links in config.js.</p>`));
 
-// Item values. The values tab gives a starting value per item; a row marked "base" in the packs tab replaces it.
-// A base row's value is the dollars of the pack price given to that row ("value" column). Left blank, the pack's
-// blank base rows share what is left of the price once its other items are priced. A pack whose other items cannot
-// all be priced yet is retried after the rest; if it never can be, the item keeps its values-tab value.
+// Item values, worked out in passes until nothing more can be priced:
+// - values tab: the starting value per item (usd / qty).
+// - packs tab: a row marked "base" replaces it. A base row's value is the dollars of the pack price given to that row
+//   ("value" column). Left blank, the pack's blank base rows share what is left of the price once its other items are
+//   priced, in equal dollars. Other rows linked to a blank base item ("based on", like Silver Goblet = 10% of Elite
+//   Spices) are solved together with it.
+// - "based on" + "ratio" in the values tab: worth ratio x one unit of another item, after that item is priced.
+// - chests tab: a chest is worth the expected value of its contents (guaranteed rows count in full, rows with a chance
+//   count chance x their worth). A chest that is itself a base item keeps its pack value.
+// Anything that can't be worked out keeps its values-tab value.
 async function unitValues() {
-  const [{ values }, { packs }] = await Promise.all([get("values"), get("packs").catch(() => ({ packs: [] }))]);
+  const [{ values }, { packs }, { chests }] = await Promise.all([get("values"), get("packs").catch(() => ({ packs: [] })), get("chests").catch(() => ({ chests: [] }))]);
+  const K = s => String(s || "").trim().toLowerCase();
   const fallback = {};
-  for (const v of values) if (!v.superseded) fallback[v.item] = { unit: v.usd / v.qty, source: v.source };
+  // A row with a blank or broken usd/qty is unpriced rather than NaN (a linked row or chest can still be priced)
+  for (const v of values) if (!v.superseded && isFinite(v.usd / v.qty)) fallback[v.item] = { unit: v.usd / v.qty, source: v.source };
+  const linked = values.filter(v => !v.superseded && v.basedOn && isFinite(v.ratio));
+  const linkOf = Object.fromEntries(linked.map(v => [K(v.item), v]));
   const label = p => p.name + (p.price ? ` ($${+p.price.toFixed(2)})` : "");
   const isBase = c => c.base && c.qty > 0;
   const based = packs.filter(p => p.contents.some(isBase));
-  const baseItems = new Set(based.flatMap(p => p.contents.filter(isBase).map(c => c.item)));
-  const m = Object.fromEntries(Object.entries(fallback).filter(([k]) => !baseItems.has(k)));
+  const baseKeys = new Set(based.flatMap(p => p.contents.filter(isBase).map(c => K(c.item))));
+  let links = linked.filter(v => !baseKeys.has(K(v.item)));
+  let pending = chests.filter(c => !baseKeys.has(K(c.name)) && c.contents.length);
+  const derived = new Set([...links.map(v => K(v.item)), ...pending.map(c => K(c.name))]);
+  const m = Object.fromEntries(Object.entries(fallback).filter(([k]) => !baseKeys.has(K(k)) && !derived.has(K(k))));
+  const lookup = n => { const key = K(n); const hit = Object.keys(m).find(x => K(x) === key); return hit ? m[hit] : null; };
+
+  const resolveLinks = () => {
+    let any = false;
+    links = links.filter(v => {
+      const t = lookup(v.basedOn);
+      if (!t) return true;
+      m[v.item] = { unit: v.ratio * t.unit, source: `${+(v.ratio * 100).toFixed(2)}% of ${v.basedOn.trim()}`, of: v.basedOn.trim(), pack: t.pack };
+      return (any = true, false);
+    });
+    return any;
+  };
+  // Expected value of a chest's contents, pricing what it can and listing the rest as missing
+  const chestValue = c => {
+    const lines = c.contents.map(x => { const t = lookup(x.item), odds = x.chance == null ? 1 : x.chance;
+      return { item: x.item, qty: x.qty, chance: x.chance, unit: t ? t.unit : null, worth: t ? t.unit * x.qty * odds : null }; });
+    const chanceTotal = c.contents.filter(x => x.chance != null).reduce((a, x) => a + x.chance, 0);
+    return { lines, unit: lines.reduce((a, l) => a + (l.worth || 0), 0), missing: lines.filter(l => l.worth == null).map(l => l.item), chanceTotal };
+  };
+  // final=false waits until every content is priced; final=true settles for what is known
+  const resolveChests = final => {
+    let any = false;
+    pending = pending.filter(c => {
+      const v = chestValue(c);
+      if (v.missing.length && !final) return true;
+      // Partly priced: a values-tab value is safer than an undercount, if there is one
+      const fb = v.missing.length && Object.keys(fallback).find(x => K(x) === K(c.name));
+      m[c.name] = fb ? { ...fallback[fb], chest: v } : { unit: v.unit, source: "Chest contents", chest: v };
+      return (any = true, false);
+    });
+    return any;
+  };
+
   let todo = [];
   for (const p of based) {
     for (const c of p.contents) if (isBase(c) && isFinite(c.value)) m[c.item] = { unit: c.value / c.qty, source: label(p), pack: p.name };
     if (p.contents.some(c => isBase(c) && !isFinite(c.value))) todo.push(p);
   }
-  for (let progress = true; todo.length && progress;) {
-    progress = false;
-    todo = todo.filter(p => {
-      const blank = p.contents.filter(c => isBase(c) && !isFinite(c.value));
-      const blankItems = new Set(blank.map(c => c.item));
-      const rest = p.contents.filter(c => !blankItems.has(c.item));
+  // Follows "based on" links from an item until it reaches one of this pack's blank base rows: {item: row, coef}
+  const chainTo = (name, blankByKey) => {
+    let coef = 1;
+    for (let i = 0; i < 20; i++) {
+      const l = linkOf[K(name)];
+      if (!l) return null;
+      coef *= l.ratio; name = l.basedOn;
+      if (blankByKey.has(K(name))) return { item: blankByKey.get(K(name)), coef };
+    }
+    return null;
+  };
+  // Each blank base row gets the same dollars D. Every other row is a known dollar amount or, when it is linked to a
+  // blank base item, a multiple of D. So price = known + D x (blank rows + linked multiples). False if not solvable yet.
+  const solvePack = p => {
+    const blank = p.contents.filter(c => isBase(c) && !isFinite(c.value));
+    const blankByKey = new Map(blank.map(c => [K(c.item), c]));
+    let known = 0, perD = blank.length;
+    for (const c of p.contents.filter(c => !blankByKey.has(K(c.item)))) {
       // A non-base row with a value (like "Other") counts as that many dollars
-      const rowWorth = c => isFinite(c.value) ? c.value : m[c.item] ? m[c.item].unit * c.qty : null;
-      if (rest.some(c => rowWorth(c) == null)) return true;
-      const left = p.price - rest.reduce((a, c) => a + rowWorth(c), 0);
-      blank.forEach(c => (m[c.item] = { unit: Math.max(0, left) / blank.length / c.qty, source: label(p), pack: p.name }));
-      progress = true;
-      return false;
-    });
+      if (isFinite(c.value)) { known += c.value; continue; }
+      const t = lookup(c.item);
+      if (t) { known += t.unit * c.qty; continue; }
+      const ch = chainTo(c.item, blankByKey);
+      if (!ch) return false;
+      perD += ch.coef * c.qty / ch.item.qty;
+    }
+    const D = Math.max(0, p.price - known) / perD;
+    blank.forEach(c => (m[c.item] = { unit: D / c.qty, source: label(p), pack: p.name }));
+    return true;
+  };
+
+  for (let progress = true; (todo.length || links.length || pending.length) && progress;) {
+    progress = resolveLinks() | resolveChests(false);
+    todo = todo.filter(p => !(solvePack(p) && (progress = true)));
   }
+  // Base packs that couldn't be worked out fall back to the values tab, then links and chests get another go
+  for (const k in fallback) if (!m[k] && !derived.has(K(k))) m[k] = fallback[k];
+  while ((links.length || pending.length) && (resolveLinks() | resolveChests(false)));
+  while ((links.length || pending.length) && (resolveChests(true) | resolveLinks()));
+  // A link whose item is unknown (or a loop of links) keeps its usd from the values tab
   for (const k in fallback) if (!m[k]) m[k] = fallback[k];
+  // Chests valued some other way (a base pack, the values tab) still get their contents for the "?" view
+  for (const c of chests) { const hit = Object.keys(m).find(x => K(x) === K(c.name)); if (hit && !m[hit].chest) m[hit] = { ...m[hit], chest: chestValue(c) }; }
   return m;
 }
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -139,7 +224,8 @@ const ITEM_IMAGES = {
   "enemy troops attack down ii (12hrs)": "enemyatkdown",
   "enemy troops defense down ii (12hrs)": "enemydefdown",
   "feast bag": "feastbag",
-  "random governor charm material chest": "randomcharmchest"
+  "random governor charm material chest": "randomcharmchest",
+  "adventure supply": "adventuresupply"
 };
 // Item name with its picture in front; items without one get an empty slot so names stay lined up
 // Items without a picture yet get the "idk" placeholder; pass strict=true to get "" instead
@@ -209,6 +295,11 @@ function stats(list) {
 function render(el, cols, rows, search, head, init, expand, openWhen) {
   let key = init ? init[0] : cols[0].key, dir = init ? init[1] : 1, q = "";
   const open = new Set(expand && openWhen ? rows.filter(openWhen) : []);
+  // expand.can (optional) limits which rows expand; expand.button (optional) replaces the chevron with that text
+  const can = r => !!expand && (!expand.can || expand.can(r));
+  const btn = o => expand.button
+    ? `<button class="chev qmark" aria-expanded="${!!o}" aria-label="Show what is inside">${expand.button}</button>`
+    : `<button class="chev" aria-expanded="${!!o}" aria-label="Show breakdown"></button>`;
   const val = (r, c) => (c.sort ? c.sort(r) : r[c.key]);
   function draw() {
     const c = cols.find(c => c.key === key);
@@ -219,10 +310,10 @@ function render(el, cols, rows, search, head, init, expand, openWhen) {
         return (x > y ? 1 : x < y ? -1 : 0) * dir;
       });
     el.querySelector("tbody").innerHTML = list.map(r => {
-      const o = expand && open.has(r);
-      const cells = cols.map((c, i) => `<td data-label="${c.label}"${c.hero ? ' class="hero"' : c.wide ? ' class="wide"' : ""}>${i === 0 && expand ? `<button class="chev" aria-expanded="${!!o}" aria-label="Show breakdown"></button>` : ""}${c.text(r)}</td>`).join("");
-      const cls = [expand ? "exp" : "", r.rowCls || ""].filter(Boolean).join(" ");
-      return `<tr${cls ? ` class="${cls}"` : ""}${expand ? ` data-i="${rows.indexOf(r)}"` : ""}>${cells}</tr>` +
+      const e = can(r), o = e && open.has(r);
+      const cells = cols.map((c, i) => `<td data-label="${c.label}"${c.hero ? ' class="hero"' : c.wide ? ' class="wide"' : ""}>${i === 0 && e && !expand.button ? btn(o) : ""}${c.text(r)}${i === 0 && e && expand.button ? btn(o) : ""}</td>`).join("");
+      const cls = [e ? "exp" : "", r.rowCls || ""].filter(Boolean).join(" ");
+      return `<tr${cls ? ` class="${cls}"` : ""}${e ? ` data-i="${rows.indexOf(r)}"` : ""}>${cells}</tr>` +
         (o ? `<tr class="detail"><td colspan="${cols.length}">${expand(r)}</td></tr>` : "");
     }).join("");
     el.querySelectorAll("th button").forEach(b => {
