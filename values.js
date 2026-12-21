@@ -40,13 +40,14 @@
         basedOn: (r["based on"] || r.basedon || r.based_on || "").trim(), ratio: num(String(r.ratio || "").replace(/%$/, "")) / (/%\s*$/.test(r.ratio || "") ? 100 : 1) })) };
     if (name === "featured") return { featured: rows.filter(r => r.title) };
     // chests tab: chest, item, qty, chance. A blank chance is guaranteed; a chance is a percent as the game shows it
-    // (0.5 or 0.5% both mean 0.5%).
+    // (0.5 or 0.5% both mean 0.5%). "pick" (or choose / select) marks the rows you choose one of.
     if (name === "chests") {
       const g = new Map();
       for (const r of rows.filter(r => r.chest && r.item)) {
         if (!g.has(r.chest)) g.set(r.chest, { name: r.chest, contents: [] });
-        const q = num(r.qty), ch = num(String(r.chance || "").replace(/%/g, ""));
-        g.get(r.chest).contents.push({ item: r.item, qty: q > 0 ? q : 1, chance: isFinite(ch) ? ch / 100 : null });
+        const q = num(r.qty), raw = String(r.chance || "").trim(), ch = num(raw.replace(/%/g, ""));
+        const pick = /^(pick|choose|select|choice)/i.test(raw);
+        g.get(r.chest).contents.push({ item: r.item, qty: q > 0 ? q : 1, pick, chance: !pick && isFinite(ch) ? ch / 100 : null });
       }
       return { chests: [...g.values()] };
     }
@@ -73,7 +74,8 @@
   //   Spices) are solved together with it.
   // - "based on" + "ratio" in the values tab: worth ratio x one unit of another item, after that item is priced.
   // - chests tab: a chest is worth the expected value of its contents (guaranteed rows count in full, rows with a chance
-  //   count chance x their worth). A chest that is itself a base item keeps its pack value.
+  //   count chance x their worth, and of the "pick" rows only the best one counts). A chest that is itself a base item
+  //   keeps its pack value.
   // Anything that can't be worked out keeps its values-tab value.
   async function unitValues() {
     const [{ values }, { packs }, { chests }] = await Promise.all([get("values"), get("packs").catch(() => ({ packs: [] })), get("chests").catch(() => ({ chests: [] }))]);
@@ -103,12 +105,17 @@
       });
       return any;
     };
-    // Expected value of a chest's contents, pricing what it can and listing the rest as missing
+    // Expected value of a chest's contents, pricing what it can and listing the rest as missing.
+    // Pick rows: you choose one, so only the best of them counts (marked best for the "?" view).
     const chestValue = c => {
       const lines = c.contents.map(x => { const t = lookup(x.item), odds = x.chance == null ? 1 : x.chance;
-        return { item: x.item, qty: x.qty, chance: x.chance, unit: t ? t.unit : null, worth: t ? t.unit * x.qty * odds : null }; });
+        return { item: x.item, qty: x.qty, chance: x.chance, pick: !!x.pick, unit: t ? t.unit : null, worth: t ? t.unit * x.qty * odds : null }; });
+      const picks = lines.filter(l => l.pick && l.worth != null);
+      const best = picks.reduce((b, l) => (!b || l.worth > b.worth ? l : b), null);
+      if (best) best.best = true;
       const chanceTotal = c.contents.filter(x => x.chance != null).reduce((a, x) => a + x.chance, 0);
-      return { lines, unit: lines.reduce((a, l) => a + (l.worth || 0), 0), missing: lines.filter(l => l.worth == null).map(l => l.item), chanceTotal };
+      const unit = lines.filter(l => !l.pick).reduce((a, l) => a + (l.worth || 0), 0) + (best ? best.worth : 0);
+      return { lines, unit, missing: lines.filter(l => l.worth == null).map(l => l.item), chanceTotal };
     };
     // final=false waits until every content is priced; final=true settles for what is known
     const resolveChests = final => {

@@ -226,3 +226,4 @@ button.chip{cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
 .chev.qmark::before{content:none}
 .chev.qmark[aria-expanded=true]{background:var(--coral);color:#fff}
 .chest-note{margin:10px 0 0}
+.breakdown tr.best td:first-child{box-shadow:inset 3px 0 0 var(--green);font-weight:700}
