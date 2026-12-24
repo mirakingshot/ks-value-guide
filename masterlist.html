@@ -31,19 +31,38 @@ unitValues().then(m => {
       `<table><thead><tr><th>Item</th><th>Qty</th><th>Chance</th><th>Value each</th><th>${odds ? "Expected worth" : "Worth"}</th></tr></thead><tbody>${body}</tbody>` +
       `<tfoot><tr><td>${odds ? "Expected value" : "Value"} of one chest</td><td></td><td></td><td></td><td>${fmt(c.unit)}</td></tr></tfoot></table>${notes}</div>`;
   };
-  chestDetail.can = r => !!r.chest;
-  chestDetail.button = "?";
-  stats([
-    ["Items valued", rows.length, "list", ""],
-    ["Source packs", new Set(rows.map(r => r.source)).size, "gift", "pink"],
-    ...(m.Gems ? [["Value of 1,000 gems", fmt(m.Gems.unit * 1000, 2), "gem", "peach"]] : [])
-  ]);
-  render(document.getElementById("t"), [
-    { key: "item", label: "Item", text: r => itemName(r.item) },
-    { key: "source", label: "Source", wide: true, text: r => r.pack
-      ? `<a class="pill ${hue(r.source)}" href="packs.html?pack=${encodeURIComponent(r.pack)}" title="See this base pack">${esc(r.source)}</a>`
-      : `<span class="pill ${hue(r.source)}">${esc(r.source)}</span>` },
-    { key: "unit", label: "Baseline", hero: true, text: r => `<span class="strong">${fmt(r.unit)}</span>` }
-  ], rows, true, ["Item values", "Based on what regular packs charge for each item. Click <strong>?</strong> on a chest to see what is inside."], undefined, chestDetail);
+
+  // One tile per item. The tile opens the Item finder; "?" on a chest opens its contents
+  const el = document.getElementById("t"), sorts = [["item", "Name", 1], ["unit", "Value", -1], ["source", "Source", 1]];
+  let key = "item", dir = 1, q = "";
+  el.innerHTML = `<div class="tiles-head"><div><h2>Item values</h2><p>Tap an item to find the best place to get it, or <strong>?</strong> on a chest to see what is inside.</p></div>
+    <input type="search" placeholder="Search items" aria-label="Search items">
+    <div class="seg" role="group" aria-label="Sort by">${sorts.map(([k, l]) => `<button type="button" data-k="${k}">${l} <span aria-hidden="true"></span></button>`).join("")}</div></div>
+    <ul class="item-tiles small"></ul><dialog class="sheet" aria-labelledby="sheet-h"></dialog>`;
+  const grid = el.querySelector(".item-tiles"), sheet = el.querySelector("dialog");
+  const draw = () => {
+    const list = rows.filter(r => r.item.toLowerCase().includes(q)).sort((a, b) => {
+      const c = key === "unit" ? a.unit - b.unit : String(a[key]).localeCompare(String(b[key]), "en", { numeric: true });
+      return c * dir || a.item.localeCompare(b.item, "en", { numeric: true });
+    });
+    grid.innerHTML = list.map(r => `<li class="item-tile"><span class="pic"><img src="${itemImg(r.item)}" alt="" width="72" height="72" loading="lazy"></span>
+      <a class="name" href="finder.html?item=${encodeURIComponent(r.item)}">${esc(r.item)}</a>
+      ${r.pack ? `<a class="src" href="packs.html?pack=${encodeURIComponent(r.pack)}" title="See this base pack: ${esc(r.source)}">${esc(r.source)}</a>` : `<span class="src" title="${esc(r.source)}">${esc(r.source)}</span>`}
+      <span class="foot"><strong>${fmtUnit(r.unit)}</strong><span class="go-dot">${icon("go")}</span></span>
+      ${r.chest ? `<button type="button" class="ask" data-i="${rows.indexOf(r)}" aria-label="See what is inside ${esc(r.item)}">?</button>` : ""}</li>`).join("") || '<li class="dim none">No items match that search.</li>';
+    el.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.k === key; b.setAttribute("aria-pressed", on); b.lastElementChild.textContent = on ? (dir === 1 ? "↑" : "↓") : ""; });
+  };
+  el.querySelector("input").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); draw(); });
+  el.addEventListener("click", e => {
+    const s = e.target.closest(".seg button"), ask = e.target.closest(".ask");
+    if (s) { const k = s.dataset.k; dir = k === key ? -dir : sorts.find(x => x[0] === k)[2]; key = k; draw(); }
+    if (ask) {
+      const r = rows[+ask.dataset.i];
+      sheet.innerHTML = `<div class="evpop-head"><h2 id="sheet-h">${itemName(r.item)}</h2><button type="button" class="evpop-x" aria-label="Close">${icon("close")}</button></div>${chestDetail(r)}`;
+      sheet.showModal();
+    }
+    if (e.target === sheet || e.target.closest(".sheet .evpop-x")) sheet.close();
+  });
+  draw();
 });
 </script></body></html>

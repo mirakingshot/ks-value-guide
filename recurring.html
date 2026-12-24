@@ -24,34 +24,19 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   if (!want) {
     // Dates are optional: a recurring event with a row in the events tab shows its current run, otherwise no tag
     const list = [...events.values()].map((e, i) => ({ ...e, i, md: findMeta(e.name) }))
-      .map(e => ({ ...e, st: eventStatus(e.md) }))
+      .map(e => ({ ...e, st: eventStatus(e.md), undated: !e.md }))
       // Order: running now (dated), upcoming, no dates in the events tab, ended
       .map(e => ({ ...e, rank: !e.md ? 2 : e.st.state === "active" ? 0 : e.st.state === "upcoming" ? 1 : 3 }))
-      .sort((a, b) => a.rank - b.rank || (a.rank === 1 ? a.st.start - b.st.start : 0) || a.i - b.i);
-    stats([
-      ["Recurring events", list.length, "repeat", ""],
-      ["Currency shops", list.reduce((a, e) => a + e.shops.length, 0), "bag", "pink"],
-      ["Shop tiers", list.reduce((a, e) => a + tierCount(e), 0), "bars", "peach"],
-      ["Pop-up packs", list.reduce((a, e) => a + e.packs.length, 0), "gift", ""]
-    ]);
-    body.innerHTML = `<div class="card"><div class="card-head"><div><h2>Choose an event</h2><p>Events that come back on a rotation, each with its currency shop and pop-up packs on one page.</p></div></div>` +
+      .sort((a, b) => a.rank - b.rank || (a.rank === 1 ? a.st.start - b.st.start : a.rank === 3 ? b.st.end - a.st.end : 0) || a.i - b.i);
+    body.innerHTML = `<div class="tiles-head"><div><h2>Choose an event</h2><p>These come back on a rotation, each with its currency shop or pop-up packs.</p></div></div>` +
       (list.length
-        ? `<div class="big-links">${list.map(e => {
-            const t = tierCount(e);
-            const desc = [
-              e.shops.length ? plural(e.shops.length, "currency shop") + (t ? ", " + plural(t, "tier") : "") : "",
-              e.packs.length ? plural(e.packs.length, "pop-up pack") : ""
-            ].filter(Boolean).join(", ");
-            const s = e.st.state;
-            return bigLink("recurring.html?e=" + encodeURIComponent(e.name), "repeat", e.name, desc, e.md && !(s === "active" && !e.st.end) ? e.st.label : "", s === "past" ? "past" : "", s === "past" ? "grey" : s === "upcoming" ? "" : "green");
-          }).join("")}</div>`
-        : `<p class="dim">No recurring events yet. Type the event name, such as Fantasy Theater, in the recurring column of its rows in the shops or popups tab and it will show up here.</p>`) + `</div>`;
+        ? eventTiles(list, m, "recurring.html")
+        : `<div class="card"><p class="dim">No recurring events yet. Type the event name, such as Fantasy Theater, in the recurring column of its rows in the shops or popups tab and it will show up here.</p></div>`);
     return;
   }
 
   const ev = events.get(want.trim().toLowerCase());
   if (!ev) {
-    stats([]);
     body.innerHTML = `<div class="card"><p>That event was not found. <a href="recurring.html">See all recurring events</a>.</p></div>`;
     return;
   }
@@ -62,25 +47,10 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   document.querySelector(".sub").innerHTML = (ev.packs.length ? `Currency shop and pop-up packs for this event` : `Currency shop for this event`) + `, valued at regular pack prices.` +
     (md ? ` <span class="pill ${st.state === "past" ? "grey" : st.state === "upcoming" ? "amber" : "green"}">${st.label}</span>` : "");
   body.innerHTML = `<div id="packs"></div>${ev.packs.length && ev.shops.length ? `<h2 class="section-label">Currency shop</h2>` : ""}<div id="shops"></div>
-    <p class="note">${ev.packs.length ? "Pack worth is what the same contents cost at regular pack rates. " : ""}With tiers kept separate, each tier is ranked on its own and "% of best" compares items to the best $ per token in that tier. Ranking all tiers together compares every item across every tier. Worth is the value of the whole purchase (Qty times the item's baseline). Items with no pack price are unpriced.</p>`;
+    <p class="note">${ev.packs.length ? "Pack worth is what the same contents cost at regular pack rates. " : ""}${ev.shops.length ? `Percentages compare each item with the best one in the shop${tierCount(ev) ? " or tier" : ""}, and the small number is dollars of value per token. Tap an item to compare it everywhere. Items with no pack price come last.` : ""}</p>`;
   if (ev.packs.length)
     render(document.getElementById("packs"), famCols, packFamilies(ev.packs), false, ["Packs", "Click a pack to see what is inside. Packs you pick one of are grouped, so click to compare the options."], ["ratio", -1], famDetail);
   const shopsEl = document.getElementById("shops");
-  const views = ev.shops.map(s => {
-    const sec = document.createElement("details");
-    sec.className = "card"; sec.open = true;
-    sec.innerHTML = `<summary class="shop-summary"><h2>${esc(s.name)}</h2></summary><div class="shop-table"></div>`;
-    shopsEl.appendChild(sec);
-    return renderShop(sec.querySelector(".shop-table"), m, s);
-  });
-  stats([
-    ...(ev.packs.length ? [
-      ["Packs", ev.packs.length, "gift", ""],
-      ["Best pack ratio", Math.max(...ev.packs.map(p => p.ratio)).toFixed(2) + "x", "bars", "pink"]
-    ] : []),
-    ["Currency shops", views.length, "bag", ev.packs.length ? "peach" : ""],
-    ...(ev.packs.length ? [] : [["Tiers", views.reduce((a, v) => a + v.tiers, 0), "bars", "pink"]]),
-    ["Best currency value", views.length ? fmt(Math.max(...views.map(v => v.best)), 6) : "none yet", "gem", ev.packs.length ? "" : "peach"]
-  ]);
+  ev.shops.forEach(s => shopCard(shopsEl, m, s));
 });
 </script></body></html>

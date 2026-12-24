@@ -26,17 +26,10 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
       return { ...e, i, st: eventStatus(md) };
     }).sort((a, b) => stateRank[a.st.state] - stateRank[b.st.state]
       || (a.st.state === "past" ? b.st.end - a.st.end : a.st.state === "active" && a.st.end && b.st.end ? a.st.end - b.st.end : a.i - b.i));
-    const nowCount = list.filter(e => e.st.state !== "past").length;
-    stats([
-      ["Active or upcoming", nowCount, "star", ""],
-      ["Past events", list.length - nowCount, "list", ""],
-      ["Currency shops in events", list.reduce((a, e) => a + e.shops.length, 0), "bag", "pink"],
-      ["Pop-up packs in events", list.reduce((a, e) => a + e.packs.length, 0), "gift", "peach"]
-    ]);
-    body.innerHTML = `<div class="card"><div class="card-head"><div><h2>Choose an event</h2><p>Holiday and limited-time events, each with its currency shop and pop-up packs on one page.</p></div></div>` +
+    body.innerHTML = `<div class="tiles-head"><div><h2>Choose an event</h2><p>Each one has its currency shop and pop-up packs.</p></div></div>` +
       (list.length
-        ? `<div class="big-links">${list.map(e => bigLink("event.html?e=" + encodeURIComponent(e.name), "star", e.name, plural(e.shops.length, "currency shop") + ", " + plural(e.packs.length, "pop-up pack"), e.st.state === "active" && !e.st.end ? "" : e.st.label, e.st.state === "past" ? "past" : "", e.st.state === "past" ? "grey" : e.st.state === "upcoming" ? "" : "green")).join("")}</div>`
-        : `<p class="dim">No events yet. Type a holiday event name, such as Halloween, in the event column of its pop-up packs and currency shop rows in your sheet and it will show up here.</p>`) + `</div>`;
+        ? eventTiles(list, m, "event.html")
+        : `<div class="card"><p class="dim">No events yet. Type a holiday event name, such as Halloween, in the event column of its pop-up packs and currency shop rows in your sheet and it will show up here.</p></div>`);
     return;
   }
 
@@ -44,7 +37,6 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   const md = ev && meta.find(x => x.event.trim().toLowerCase() === ev.name.toLowerCase());
   const st = eventStatus(md);
   if (!ev) {
-    stats([]);
     body.innerHTML = `<div class="card"><p>That event was not found. <a href="event.html">See all seasonal events</a>.</p></div>`;
     return;
   }
@@ -52,25 +44,12 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   document.querySelector("h1").textContent = ev.name;
   document.querySelector(".eyebrow").innerHTML = `<a href="event.html">Seasonal events</a> / ${esc(ev.name)}`;
   document.querySelector(".sub").innerHTML = `Currency shop and pop-up packs for this event, valued at regular pack prices. <span class="pill ${st.state === "past" ? "grey" : st.state === "upcoming" ? "amber" : "green"}">${st.label}</span>`;
-  body.innerHTML = `<div id="packs"></div><h2 class="section-label">Currency shop</h2><div id="shops"></div>
-    <p class="note">Pack worth is what the same contents cost at regular pack rates. Currency value is the best $ per token in each shop.</p>`;
+  body.innerHTML = `<div id="packs"></div>${ev.packs.length ? '<h2 class="section-label">Currency shop</h2>' : ""}<div id="shops"></div>
+    <p class="note">${ev.packs.length ? "Pack worth is what the same contents cost at regular pack rates. " : ""}${ev.shops.length ? "Percentages compare each item with the best one in the shop, and the small number is dollars of value per token. Tap an item to compare it everywhere. Items with no pack price come last." : ""}</p>`;
   if (ev.packs.length)
     render(document.getElementById("packs"), famCols, packFamilies(ev.packs), false, ["Packs", "Click a pack to see what is inside. Packs you pick one of are grouped, so click to compare the options."], ["ratio", -1], famDetail);
-  else document.getElementById("packs").innerHTML = `<div class="card"><h2>Packs</h2><p class="dim">No packs for this event yet.</p></div>`;
   const shopsEl = document.getElementById("shops");
-  const views = ev.shops.map(s => {
-    const sec = document.createElement("details");
-    sec.className = "card"; sec.open = true;
-    sec.innerHTML = `<summary class="shop-summary"><h2>${esc(s.name)}</h2></summary><div class="shop-table"></div>`;
-    shopsEl.appendChild(sec);
-    return renderShop(sec.querySelector(".shop-table"), m, s);
-  });
+  const views = ev.shops.map(s => shopCard(shopsEl, m, s));
   if (!views.length) shopsEl.innerHTML = `<div class="card"><p class="dim">No currency shop for this event yet.</p></div>`;
-  stats([
-    ["Packs", ev.packs.length, "gift", ""],
-    ["Best pack ratio", ev.packs.length ? Math.max(...ev.packs.map(p => p.ratio)).toFixed(2) + "x" : "none yet", "bars", "pink"],
-    ["Currency shops", views.length, "bag", "peach"],
-    ["Best currency value", views.length ? fmt(Math.max(...views.map(v => v.best)), 6) : "none yet", "gem", ""]
-  ]);
 });
 </script></body></html>

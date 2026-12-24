@@ -1,29 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pop-up packs - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
 <body><main><div id="t"></div>
-<p class="note">Packs you pick one of (named like "Pack ~ Option" or "Pack - Option") are grouped into one row; click it to compare the options side by side. Pack worth = what the same contents cost at regular pack rates. Ratio above 1.00x means better than regular packs. Great is 2.00x or more, good is 1.50x to 1.99x, fair is 0.90x to 1.49x, poor is under 0.90x. If an item has no pack price, it is left out and the row is marked partial, so the real ratio is higher.</p></main>
+<p class="note">Packs you pick one of share one tile; open it to switch between the options and prices. The number on a tile is its best ratio: what the same contents cost at regular pack rates, divided by the price. Above 1.00x means better than regular packs. Great is 2.00x or more, good is 1.50x to 1.99x, fair is 0.90x to 1.49x, poor is under 0.90x. If an item has no pack price, it is left out, so the real ratio is higher.</p></main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
 <script>
 header("popups.html");
 Promise.all([unitValues(), get("popups")]).then(([m, { popups: all }]) => {
-  const scored = scorePacks(m, all.filter(p => !p.event && !p.recurring));
-  const rows = packFamilies(scored);
-  stats([
-    ["Packs tracked", scored.length, "gift", ""],
-    ["Best ratio", scored.length ? Math.max(...scored.map(r => r.ratio)).toFixed(2) + "x" : "none yet", "bars", "pink"],
-    ["Great deals", scored.filter(r => r.ratio >= 2).length, "gem", "peach"]
-  ]);
+  const rows = packFamilies(scorePacks(m, all.filter(p => !p.event && !p.recurring)), true), root = document.getElementById("t");
   if (!rows.length) {
-    document.getElementById("t").innerHTML = `<div class="card"><h2>Pop-up packs</h2><p class="dim">No general pop-up packs yet. Packs that belong to an event are on their <a href="event.html">Seasonal events</a> or <a href="recurring.html">Recurring events</a> page.</p></div>`;
+    root.innerHTML = `<div class="card"><h2>Pop-up packs</h2><p class="dim">No general pop-up packs yet. Packs that belong to an event are on their <a href="event.html">Seasonal events</a> or <a href="recurring.html">Recurring events</a> page.</p></div>`;
     return;
   }
-  const box = document.getElementById("t");
-  const want = new URLSearchParams(location.search).get("pack");
-  render(box, famCols, rows, true, ["Pop-up packs", `${scored.length} pack${scored.length === 1 ? "" : "s"}${rows.length < scored.length ? ` in ${rows.length} group${rows.length === 1 ? "" : "s"}` : ""}, compared with the same contents at regular pack prices. Search by pack or item, and click a pack to see what is inside.`], ["ratio", -1], famDetail, want ? r => r.variants.some(v => v.name === want) : null);
-  // Opened from the Item finder: scroll to that pack
-  if (want) box.querySelector('.chev[aria-expanded="true"]')?.closest("tr").scrollIntoView({ block: "center" });
-  box.querySelector("input").placeholder = "Search packs or items";
+  packShelf(root, rows, "All pop-up packs", "best");
 });
 </script></body></html>

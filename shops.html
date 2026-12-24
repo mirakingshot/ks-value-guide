@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permanent event shops - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
 <body><main><div id="shops"></div>
-<p class="note">Token value is the best $ per token in the shop, since that is what a token is worth if spent well. "% of best" compares every item to it. Items with no pack price are unpriced. Each purchase is 1 unit unless a Qty column is shown.</p></main>
+<p class="note">Percentages compare each item with the best one in the shop, and the small number is dollars of value per token. Tap an item to compare it everywhere. Items with no pack price come last.</p></main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
@@ -10,49 +10,35 @@ header("shops.html");
 Promise.all([unitValues(), get("shops")]).then(([m, { shops: all }]) => {
   const shops = all.filter(s => !s.event && !s.recurring);
   const root = document.getElementById("shops");
-  let bestAll = 0, unpriced = 0;
-  const ids = [];
-  shops.forEach((s, i) => {
-    const slug = s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const id = slug && !ids.includes(slug) ? slug : "shop-" + i;
+  if (!shops.length) { root.innerHTML = '<div class="card"><p class="dim">No permanent shops yet.</p></div>'; return; }
+  const ids = [], data = shops.map(s => shopData(m, s)), faces = shopFaces(data);
+  const rows = shops.map((s, i) => {
+    const id = slug(s.name) && !ids.includes(slug(s.name)) ? slug(s.name) : "shop-" + i;
     ids.push(id);
-    const sec = document.createElement("details");
-    sec.className = "card";
-    sec.id = id;
-    sec.innerHTML = `
-      <summary class="shop-summary"><h2>${esc(s.name)}</h2></summary>
-      <div class="shop-table"></div>
-    `;
-    root.appendChild(sec);
-
-    const v = renderShop(sec.querySelector(".shop-table"), m, s);
-    bestAll = Math.max(bestAll, v.best);
-    unpriced += v.unpriced;
+    return { id, face: faces[i], ...data[i] };
   });
-  const bar = document.createElement("div");
-  bar.className = "pillbar"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Jump to a shop");
-  bar.innerHTML = `<span class="chip-label">Jump to</span>` + shops.map((s, i) => `<a class="chip" href="#${ids[i]}">${esc(s.name)}</a>`).join("");
-  document.getElementById("stats").before(bar);
-  const go = id => {
-    const d = document.getElementById(id);
-    if (!d) return;
-    d.open = true;
-    bar.querySelectorAll(".chip").forEach(c => c.getAttribute("href") === "#" + id ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current"));
-    d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+
+  // A row of round shop icons; the chosen shop is shown underneath, best value first
+  root.innerHTML = `<nav class="shop-row" aria-label="Shops">${rows.map(r => `<a href="#${r.id}"><span><img src="${r.face}" alt="" width="46" height="46"></span>${esc(r.name)}</a>`).join("")}</nav><section class="card shop-view" aria-label="Chosen shop"></section>`;
+  const bar = root.querySelector(".shop-row"), view = root.querySelector(".shop-view");
+  const list = shopList(view);
+  const openShop = r => {
+    list.show(r);
+    bar.querySelectorAll("a").forEach((a, i) => {
+      if (rows[i] !== r) return a.removeAttribute("aria-current");
+      a.setAttribute("aria-current", "true");
+      bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+    });
   };
   bar.addEventListener("click", e => {
-    const a = e.target.closest(".chip");
+    const a = e.target.closest("a");
     if (!a) return;
     e.preventDefault();
-    const id = a.getAttribute("href").slice(1);
-    history.replaceState(null, "", "#" + id);
-    go(id);
+    history.replaceState(null, "", a.getAttribute("href"));
+    openShop(rows.find(r => "#" + r.id === a.getAttribute("href")));
   });
-  if (location.hash) go(decodeURIComponent(location.hash.slice(1)));
-  stats([
-    ["Shops tracked", shops.length, "bag", ""],
-    ["Best value per token", fmt(bestAll, 6), "bars", "pink"],
-    ["Unpriced items", unpriced, "list", "peach"]
-  ]);
+  const fromHash = () => rows.find(r => r.id === decodeURIComponent(location.hash.slice(1)));
+  addEventListener("hashchange", () => { const r = fromHash(); if (r) openShop(r); });
+  openShop(fromHash() || rows[0]);
 });
 </script></body></html>

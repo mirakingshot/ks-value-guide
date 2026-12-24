@@ -2,9 +2,9 @@
 <title>Dashboard - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
 <body class="dash"><main>
 <div class="dash-top"><div class="dash-main">
-<div class="card"><div class="card-head"><div><h2>Special event shop/pack valuations</h2><p>Jump straight to the valuation for a limited-time pack.</p></div></div><div class="link-list wide" id="featured"></div></div>
-<div class="card"><div class="card-head"><div><h2>Event simulators</h2><p>For chance-based events running now. See what you would likely need to spend to reach your goal, and how it stacks up against normal pack prices.</p></div></div><div class="link-list wide" id="sims"></div></div>
-</div><aside class="about-card card"><div class="about-art" aria-hidden="true"><i class="cf c1"></i><i class="cf c2"></i><i class="cf c3"></i><i class="cf c4"></i><i class="cf c5"></i><svg viewBox="0 0 32 32"><path d="M16 3l11 8-11 18L5 11z" fill="#f0553f"/><path d="M5 11h22L16 29z" fill="#ffb43a"/><path d="M16 3l5 8H11z" fill="#4fbfd8"/></svg></div><p class="about-kicker">About this guide</p><h2>What is it really worth?</h2><p>The purpose of this valuation guide is to help give a realistic reference to point to when special packs are a good deal and what items are most valuable in currency shops. The baseline value of items is determined by the most readily available and recurring packs for those items. For example, the baseline value for Truegold is determined by the value of TG in the Custom Selection recurring deal. If you are curious, the Masterlist has each item listed with its source pack associated with it.</p><p>Because item quantities in packs can vary by kingdom age, this guide likely will be off if you aren't in my kingdom range. Though, I believe it can still serve as a useful reference.</p></aside></div>
+<section id="featured" aria-label="Events"></section>
+<section class="sims" id="sims" aria-label="Event simulators"></section>
+</div><aside class="about-card card"><div class="about-art" aria-hidden="true"><i class="cf c1"></i><i class="cf c2"></i><i class="cf c3"></i><i class="cf c4"></i><i class="cf c5"></i><svg viewBox="0 0 32 32"><path d="M16 3l11 8-11 18L5 11z" fill="#c2335f"/><path d="M5 11h22L16 29z" fill="#ffb3c3"/><path d="M16 3l5 8H11z" fill="#f0708f"/></svg></div><p class="about-kicker">About this guide</p><h2>What is it really worth?</h2><p>The purpose of this valuation guide is to help give a realistic reference to point to when special packs are a good deal and what items are most valuable in currency shops. The baseline value of items is determined by the most readily available and recurring packs for those items. For example, the baseline value for Truegold is determined by the value of TG in the Custom Selection recurring deal. If you are curious, the Masterlist has each item listed with its source pack associated with it.</p><p>Because item quantities in packs can vary by kingdom age, this guide likely will be off if you aren't in my kingdom range. Though, I believe it can still serve as a useful reference.</p></aside></div>
 <div class="card"><div class="card-head"><div><h2>Explore the guide</h2><p>Everything is priced from what regular packs charge.</p></div></div><div class="link-list two" id="explore"></div></div>
 </main>
 <script src="config.js"></script>
@@ -13,38 +13,62 @@
 <script>
 header("index.html");
 const eventsP = get("events").catch(() => ({ events: [] }));
-// Event simulators: one tile per row in the events tab with a link in its "simulator" column
+const safe = u => /^\s*javascript:/i.test(u) ? "#" : u;
+const ext = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : "";
+const go = t => `<span class="banner-go">${t}<i>${icon("go")}</i></span>`;
+
+// Event simulators: one banner per row in the events tab with a link in its "simulator" column
 const SIM_HOME = "https://mirakingshot.github.io/eventsim/";
-const SIM_DESC = "See the spending most likely needed to reach your goal, and whether it is worth it using this guide's item values.";
+const SIM_DESC = "See what you would likely spend to reach your goal, and whether it is worth it.";
+const DICE = `<svg class="dice" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(-14 50 66)"><rect x="16" y="32" width="68" height="68" rx="17" fill="#fff"/><g fill="#c2335f"><circle cx="34" cy="50" r="6.5"/><circle cx="66" cy="50" r="6.5"/><circle cx="50" cy="66" r="6.5"/><circle cx="34" cy="82" r="6.5"/><circle cx="66" cy="82" r="6.5"/></g></g><g transform="rotate(16 108 50)"><rect x="82" y="24" width="52" height="52" rx="14" fill="#c2335f"/><g fill="#fff"><circle cx="96" cy="38" r="5"/><circle cx="108" cy="50" r="5"/><circle cx="120" cy="62" r="5"/></g></g></svg>`;
+const simBanner = (href, title, desc, tag, btn) => `<a class="banner sim" href="${esc(safe(href))}"${ext(href)}><span class="banner-text">${tag ? `<span class="banner-tag">${esc(tag)}</span>` : ""}<strong>${esc(title)}</strong><span class="banner-desc">${esc(desc)}</span>${go(btn)}</span>${DICE}</a>`;
 eventsP.then(({ events }) => {
   const sims = events.filter(e => e.simulator).map((e, i) => ({ ...e, i, st: eventStatus(e) }))
     .filter(e => e.st.state !== "past")
     .sort((a, b) => stateRank[a.st.state] - stateRank[b.st.state] || a.i - b.i);
   document.getElementById("sims").innerHTML = sims.length
-    ? sims.map(e => bigLink(e.simulator, "dice", e.event + " simulator", e["simulator description"] || SIM_DESC, e.st.label, "", e.st.state === "upcoming" ? "" : "green")).join("")
-    : bigLink(SIM_HOME, "dice", "Event simulator", "No chance-based events running right now. Browse every simulator here.", "Opens in new tab", "", "");
+    ? sims.map(e => simBanner(e.simulator, e.event + " simulator", e["simulator description"] || SIM_DESC, e.st.state === "upcoming" ? eventWhen(e.st) : "", "Try the simulator")).join("")
+    : simBanner(SIM_HOME, "Event simulators", "No chance-based events are running right now. Browse every simulator here.", "", "Browse simulators");
 });
-Promise.all([unitValues(), get("shops"), get("popups"), get("featured").catch(() => ({ featured: [] })), eventsP])
-.then(([m, { shops }, { popups }, { featured }, { events: meta }]) => {
-  const packs = scorePacks(m, popups).filter(p => !p.event && !p.recurring);
-  stats([
-    ["Items valued", Object.keys(m).length, "list", ""],
-    ["Event shops", shops.filter(s => !s.event).length, "bag", "pink"],
-    ["Pop-up packs", packs.length, "gift", "peach"],
-    ["Best pop-up ratio", packs.length ? Math.max(...packs.map(r => r.ratio)).toFixed(2) + "x" : "none yet", "bars", ""]
-  ]);
+
+// Featured events: running and upcoming ones are big banners (swipe between them when there are several), ended ones are left out
+Promise.all([get("featured").catch(() => ({ featured: [] })), eventsP, unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] }))])
+.then(([{ featured }, { events: meta }, m, { shops }, { popups }]) => {
+  const k = s => String(s || "").trim().toLowerCase(), packs = scorePacks(m, popups);
   const feats = featured.map((f, i) => {
     let ev = (f.event || "").trim();
     if (!ev) { try { ev = new URL(f.url || "", location.href).searchParams.get("e") || ""; } catch (e) {} }
-    const md = ev && meta.find(x => x.event.trim().toLowerCase() === ev.toLowerCase());
-    return { ...f, i, st: md ? eventStatus(md) : null };
-  }).sort((a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i);
-  document.getElementById("featured").innerHTML = feats.length
-    ? feats.map(f => {
-        const s = f.st ? f.st.state : "active";
-        return bigLink(f.url || "popups.html", "gift", f.title, f.description, f.st ? f.st.label : f.badge, s === "past" ? "past" : "", s === "past" ? "grey" : s === "upcoming" ? "" : f.st ? "green" : "amber");
-      }).join("")
-    : `<p class="dim">No featured packs yet. Add a row to the featured tab of your sheet.</p>`;
+    const md = ev && meta.find(x => k(x.event) === k(ev)), mine = x => !!ev && (k(x.event) === k(ev) || k(x.recurring) === k(ev));
+    return { ...f, i, name: ev || f.title, href: safe(f.url || "popups.html"), shops: shops.filter(mine), packs: packs.filter(mine), st: md ? eventStatus(md) : null };
+  });
+  const now = feats.filter(f => !f.st || f.st.state !== "past").sort((a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i);
+
+  // Without a description in the sheet, point at the event's best buy
+  const about = f => {
+    if (f.description) return f.description;
+    const s = f.shops[0], top = s && shopData(m, s).order[0], p = [...f.packs].sort((a, b) => b.ratio - a.ratio)[0];
+    return top && top.rank ? `Best buy in the ${s.name}: ${top.item}.` : p ? `Best pack: ${p.name}, worth ${p.ratio.toFixed(2)}x its price.` : "See what is worth buying.";
+  };
+  const left = f => {
+    if (!f.st || f.st.state !== "active" || !f.st.end) return "";
+    const n = Math.floor((f.st.end - Date.now()) / 864e5);
+    return `<span class="burst"><svg viewBox="0 0 100 100" aria-hidden="true"><g><rect x="15" y="15" width="70" height="70" rx="20"/><rect x="15" y="15" width="70" height="70" rx="20" transform="rotate(30 50 50)"/><rect x="15" y="15" width="70" height="70" rx="20" transform="rotate(60 50 50)"/></g></svg><span>${n < 1 ? "<b>Last</b>day" : `<b>${n}</b>${n === 1 ? "day" : "days"}<br>left`}</span></span>`;
+  };
+  const banner = f => {
+    const tag = f.st ? eventWhen(f.st) : f.badge, pics = [...eventPics(f, m), "images/idk.png"].slice(0, 3);
+    return `<a class="banner" href="${esc(f.href)}"${ext(f.href)}><span class="banner-text">${tag ? `<span class="banner-tag">${esc(tag)}</span>` : ""}<strong>${esc(f.title)}</strong><span class="banner-desc">${esc(about(f))}</span>${go("See what it’s worth")}</span>
+      <span class="banner-art" aria-hidden="true">${pics.map(p => `<img src="${p}" alt="">`).join("")}</span>${left(f)}</a>`;
+  };
+  const el = document.getElementById("featured");
+  el.innerHTML = now.length
+    ? `<div class="banners">${now.map(banner).join("")}</div>${now.length > 1 ? `<div class="dots">${now.map((f, i) => `<button type="button" aria-label="Show ${esc(f.title)}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : ""}`
+    : '<div class="card"><h2>No events running right now</h2><p class="dim">Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p></div>';
+  const strip = el.querySelector(".banners"), dots = [...el.querySelectorAll(".dots button")];
+  if (dots.length) {
+    const step = () => strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+    dots.forEach((d, i) => d.addEventListener("click", () => strip.scrollTo({ left: i * step(), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" })));
+    strip.addEventListener("scroll", () => { const n = Math.round(strip.scrollLeft / step()); dots.forEach((d, i) => i === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")); }, { passive: true });
+  }
   document.getElementById("explore").innerHTML = [
     ["event.html", "star", "Seasonal events", "Holiday events with their currency shop and packs."],
     ["recurring.html", "repeat", "Recurring events", "Rotating events like Fantasy Theater, with their shops and packs."],

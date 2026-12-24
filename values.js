@@ -54,9 +54,13 @@
     const groups = new Map();
     const key = name === "shops" ? "shop" : "pack";
     const yes = v => /^(true|yes|1|x)$/i.test(v || "");
+    // The same pack name at another price is its own pack (a price tier). A row with no price joins the pack above it with that name
+    const lastId = {};
     for (const r of rows.filter(r => r[key] && r.item)) {
-      if (!groups.has(r[key])) groups.set(r[key], { name: r[key], price: num(r.price), limit: r.limit, event: r.event || "", recurring: (r.recurring || r.reoccuring || r.reoccurring || "").trim(), category: (r.category || "").trim(), group: (r.group || "").trim(), available: false, list: [] });
-      const g = groups.get(r[key]), q = num(r.qty);
+      const price = num(r.price), id = name === "shops" ? r[key] : isFinite(price) || !lastId[r[key]] ? r[key] + "|" + price : lastId[r[key]];
+      lastId[r[key]] = id;
+      if (!groups.has(id)) groups.set(id, { name: r[key], price: num(r.price), limit: r.limit, event: r.event || "", recurring: (r.recurring || r.reoccuring || r.reoccurring || "").trim(), category: (r.category || "").trim(), group: (r.group || "").trim(), available: false, list: [] });
+      const g = groups.get(id), q = num(r.qty);
       if (yes(r.available)) g.available = true;
       g.list.push(name === "shops" ? { item: r.item, tokens: num(r.tokens), qty: q > 0 ? q : 1, tier: r.tier || "", pick: yes(r.pick), f2p: yes(r.f2p || r["f2p pick"]) }
         : name === "packs" ? { item: r.item, qty: q, base: yes(r.base), value: num(r.value) } : { item: r.item, qty: q });
