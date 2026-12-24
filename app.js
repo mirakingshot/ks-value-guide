@@ -576,13 +576,15 @@ function packShelf(root, rows, title, sort) {
   if (hit) { const same = hit.variants.filter(v => v.name === want); openPack(hit, same.find(v => v.price === +params.get("price")) || same.find(v => v.lines.some(l => l.base)) || same[0]); }
 }
 
-// One picture per shop: its best item that no earlier shop in the list is using, so the pictures stay different. shops: [shopData]
+// Shops with their own picture, such as their token; add a line here (lowercase name) for a new one
+const SHOP_IMAGES = { "arena": "images/arena.png", "alliance championship": "images/alliancechamp.png", "swordland": "images/swordland.png", "tidal shop": "images/tidalshop.png", "kingdom of power": "images/kingdomofpower.png", "trial shop": "images/trialshop.png", "prestige shop": "images/prestige.png" };
+// One picture per shop: its own picture, else its best item that no earlier shop in the list is using, so the pictures stay different. shops: [shopData]
 function shopFaces(shops) {
   const used = new Set();
   return shops.map(s => {
     const pics = s.order.map(r => itemImg(r.item)), face = pics.find(p => !used.has(p)) || pics[0];
     used.add(face);
-    return face;
+    return SHOP_IMAGES[String(s.name).trim().toLowerCase()] || face;
   });
 }
 
