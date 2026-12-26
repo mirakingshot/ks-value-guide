@@ -255,7 +255,7 @@ function skeleton(page) {
   ({
     "index.html": () => {
       $("now").querySelector(".banners").innerHTML = '<span class="skel-note" role="status">Loading events…</span>' + times(2, `<div class="slide has-shop skel" aria-hidden="true"><span class="market photo"><span class="slide-text"><strong>${txt("Name of event")}</strong><span class="ends">${txt("2d 10h left")}</span></span></span><span class="rewards"><span class="rewards-best"><span class="rewards-name">Top value</span><span class="rewards-pics">${times(3, '<i class="sk"></i>')}</span></span><span class="rewards-btns"><span class="shop-btn"><span class="lab"><span>Shop</span></span></span><span class="sim-btn"><span class="lab"><span>Simulator</span></span></span></span></span></div>`);
-      put($("top-packs"), `<div class="row-head"><h2>Best event packs</h2></div><ul class="pack-cards">${times(4, `<li><div class="pack-card"><span class="worth">${txt("2.00x")}</span><i class="sk-disc"></i><strong>${txt("Name of pack")}</strong><span>${txt("Event name")}</span></div></li>`)}</ul>`);
+      put($("top-packs"), `<div class="row-head"><h2>Best packs right now</h2><a>See all</a></div><ul class="pack-cards">${times(4, `<li><div class="pack-card"><span class="disc sk-disc"></span><span class="worth">${txt("2.00x")}</span><strong>${txt("Name of pack")}</strong><span>${txt("$4.99")}</span></div></li>`)}</ul>`);
       put($("shop-strip"), `<div class="row-head"><h2>Permanent event shops</h2><a>See all</a></div><div class="shop-row">${times(7, `<a><span class="sk-disc"></span><b>${txt("Shop name")}<small>${txt("Best buy: name of item")}</small></b></a>`)}</div>`);
     },
     "event.html": () => put($("body"), events(5, "Seasonal events", "Each one has its currency shop and pop-up packs.")),

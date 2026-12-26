@@ -42,8 +42,8 @@ document.getElementById("explore").innerHTML = [
   ["masterlist.html", "list", "Masterlist", "The dollar value of every upgrade item."]
 ].map(l => bigLink(...l)).join("");
 
-Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catch(() => ({ events: [] })), unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] }))])
-.then(([{ featured }, { events }, m, { shops }, { popups }]) => {
+Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catch(() => ({ events: [] })), unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] })), get("packs").catch(() => ({ packs: [] }))])
+.then(([{ featured }, { events }, m, { shops }, { popups }, { packs: regular }]) => {
   const packs = scorePacks(m, popups), order = (a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i;
   const belongs = name => x => !!name && (k(x.event) === k(name) || k(x.recurring) === k(name));
     const daysLeft = st => {
@@ -109,17 +109,16 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
   });
   setInterval(() => document.querySelectorAll("[data-to]").forEach(b => (b.textContent = timeLeft(+b.dataset.to))), 30000);
 
-  // Picture cards: the best pop-up pack from each event, running events first, each with a different picture when it can
-  const on = f => live.some(e => e.st.state === "active" && f.variants.some(belongs(e.name)));
-  const fams = packFamilies(packs, true).filter(f => f.best >= 1).map(packExtras).sort((a, b) => on(b) - on(a) || b.best - a.best)
-    .filter((f, i, all) => { const ev = k(f.top.event || f.top.recurring); return !ev || all.findIndex(x => k(x.top.event || x.top.recurring) === ev) === i; }).slice(0, 4);
-  // An event's packs are on that event's page
-  const packHref = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : p.event ? "event.html?e=" + encodeURIComponent(p.event) : "packs.html";
+  // Picture cards: the four best packs you can buy today. That is packs from events running now, and the regular ones except the
+  // rotational packs, which come and go and stay off the dashboard
+  const running = p => { const n = k(p.event || p.recurring), e = events.find(e => k(e.event) === n); return !!e && eventStatus(e).state === "active"; };
+  const fams = packFamilies([...packs.filter(running), ...scorePacks(m, regular.filter(p => !/rotat/i.test(p.category)))], true).filter(f => f.best >= 1).map(packExtras).sort((a, b) => b.best - a.best).slice(0, 4);
+  const packHref = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : p.event ? "event.html?e=" + encodeURIComponent(p.event) : `packs.html?pack=${encodeURIComponent(p.name)}&price=${p.price}`;
   const shown = new Set();
   const cardPic = f => { const own = [...new Set(f.top.lines.concat(f.variants.flatMap(v => v.lines)).map(l => itemImg(l.item, true)).filter(Boolean))], p = [...f.pics.filter(x => !/idk/.test(x)), ...own].find(x => !shown.has(x)) || own[0] || f.pics[0]; shown.add(p); return p; };
   if (fams.length) {
-    $("top-packs").innerHTML = `<div class="row-head"><h2 id="packs-h">Best event packs</h2></div>
-      <ul class="pack-cards">${fams.map(f => `<li><a class="pack-card" href="${esc(packHref(f.top))}"><span class="worth${f.best >= 1.5 ? " good" : ""}">${f.best.toFixed(2)}x</span><img src="${cardPic(f)}" alt="" width="96" height="96"><strong>${esc(f.name)}</strong><span>${on(f) ? "On now, " : ""}${esc(f.top.event || f.top.recurring || "Pop-up pack")}</span></a></li>`).join("")}</ul>`;
+    $("top-packs").innerHTML = `<div class="row-head"><h2 id="packs-h">Best packs right now</h2><a href="packs.html">See all</a></div>
+      <ul class="pack-cards">${fams.map(f => { const pic = cardPic(f); return `<li><a class="pack-card" href="${esc(packHref(f.top))}"><span class="disc"${glow(pic)}><img src="${pic}" alt="" width="54" height="54"></span><span class="worth${f.best >= 1.5 ? " good" : ""}">${f.best.toFixed(2)}x</span><strong>${esc(f.name)}</strong><span>${range(f.lo, f.hi)}</span></a></li>`; }).join("")}</ul>`;
     $("top-packs").hidden = false;
   }
 
