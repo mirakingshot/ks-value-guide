@@ -381,24 +381,26 @@
 @media(hover:hover){.story .pack-tile:hover{box-shadow:inset 0 0 0 1px #fff,inset 0 0 10px 3px rgba(255,255,255,.75),-3px -3px 10px rgba(255,255,255,.6),3px 12px 26px rgba(95,80,100,.18),0 1px 4px rgba(95,80,100,.07)}}
 @media(max-width:640px){.story .pack-tile .pic{width:94px;height:94px;margin-bottom:12px}}
 /* The pack pop-up: everything is raised or pressed into plain cream like the tiles. What you chose looks pushed in */
-.t3.story .pack-sheet{background:linear-gradient(155deg,rgba(255,255,255,.93),rgba(246,242,245,.84) 50%,rgba(253,251,252,.9));-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 24px 60px rgba(60,45,80,.24)}
+/* Both pop-ups, the pack one and the chest one behind the "?" on All Items, share this glass, the red close button and the animation */
+.t3.story .sheet{background:linear-gradient(155deg,rgba(255,255,255,.93),rgba(246,242,245,.84) 50%,rgba(253,251,252,.9));-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 24px 60px rgba(60,45,80,.24)}
 /* The pop-up grows in softly and eases back out; on phones it slides up from the bottom. It stays drawn until the way out has finished. Older browsers just open and close it */
 @media(prefers-reduced-motion:no-preference){
-.pack-sheet{--away:translateY(16px) scale(.95);opacity:0;transform:var(--away);transition:opacity .2s ease-in,transform .2s ease-in,overlay .2s allow-discrete,display .2s allow-discrete}
-.pack-sheet[open]{opacity:1;transform:none;transition-duration:.34s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
-.pack-sheet:not([open]){pointer-events:none}
-.pack-sheet::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}
-.pack-sheet[open]::backdrop{opacity:1;transition-duration:.3s}
-@starting-style{.pack-sheet[open]{opacity:0;transform:var(--away)}.pack-sheet[open]::backdrop{opacity:0}}
-@media(max-width:640px){.pack-sheet{--away:translateY(100%);opacity:1;transition-duration:.26s}.pack-sheet[open]{transition-duration:.42s}.pack-sheet::backdrop{transition-duration:.26s}@starting-style{.pack-sheet[open]{opacity:1}}}
+.sheet{--away:translateY(16px) scale(.95);opacity:0;transform:var(--away);transition:opacity .2s ease-in,transform .2s ease-in,overlay .2s allow-discrete,display .2s allow-discrete}
+.sheet[open]{opacity:1;transform:none;transition-duration:.34s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
+.sheet:not([open]){pointer-events:none}
+.sheet::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+.sheet[open]::backdrop{opacity:1;transition-duration:.3s}
+@starting-style{.sheet[open]{opacity:0;transform:var(--away)}.sheet[open]::backdrop{opacity:0}}
+@media(max-width:640px){.sheet{--away:translateY(100%);opacity:1;transition-duration:.26s}.sheet[open]{transition-duration:.42s}.sheet::backdrop{transition-duration:.26s}@starting-style{.sheet[open]{opacity:1}}}
 }
 .t3 .pack-sheet .moon{width:124px;height:124px;margin:18px 30px 0 0}
 .pack-sheet .moon img{width:76px;height:76px}
 .pack-sheet .pack-hero .rota-now{margin-top:6px;color:var(--mute);font-size:.88rem;line-height:1.35;text-wrap:balance}.pack-sheet .pack-hero .rota-now.on{color:var(--green-i)}
-.t3 .pack-sheet .evpop-x{top:16px;right:16px;color:var(--accent);background:var(--glass-btn);box-shadow:var(--glass-btn-edge);transition:color .15s,background .15s}
-.pack-sheet .evpop-x svg{stroke-width:2.6}
-.t3 .pack-sheet .evpop-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(hover:hover){.t3 .pack-sheet .evpop-x:hover{color:#fff;background:var(--plum)}}
+.t3 .sheet .evpop-x{top:16px;right:16px;color:var(--accent);background:var(--glass-btn);box-shadow:var(--glass-btn-edge);transition:color .15s,background .15s}
+.sheet .evpop-x svg{stroke-width:2.6}
+.t3 .sheet .evpop-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.t3 .sheet .evpop-x:hover{color:#fff;background:var(--plum)}}
+.t3.story .sheet .breakdown{padding:6px 2px 0;border:0;border-radius:0;background:none;box-shadow:none}
 .pack-sheet .pack-body{padding-top:26px;background:none}
 @media(max-width:640px){.pack-sheet .pack-hero{gap:16px;padding:28px 30px 0 22px}.t3 .pack-sheet .moon{width:114px;height:114px;margin:28px 20px 0 0}.pack-sheet .moon img{width:70px;height:70px}}
 @media(max-width:350px){.t3 .pack-sheet .moon{width:104px;height:104px;margin:32px 6px 0 0}.pack-sheet .moon img{width:58px;height:58px}.pack-sheet .pack-hero{gap:12px;padding:24px 20px 0 16px}}
