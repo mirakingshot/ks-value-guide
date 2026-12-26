@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seasonal events -Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>Seasonal events -Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
 <body><main><div id="body"></div></main>
 <script src="config.js"></script>
 <script src="values.js"></script>
@@ -37,6 +37,9 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   const md = ev && meta.find(x => x.event.trim().toLowerCase() === ev.name.toLowerCase());
   const st = eventStatus(md);
   if (!ev) {
+    document.querySelector("h1").textContent = "Seasonal events";
+    document.querySelector(".eyebrow").textContent = "Mira’s KS Value Guide";
+    document.querySelector(".sub").textContent = "";
     body.innerHTML = `<div class="card"><p>That event was not found. <a href="event.html">See all seasonal events</a>.</p></div>`;
     return;
   }

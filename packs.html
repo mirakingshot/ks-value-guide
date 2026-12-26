@@ -1,19 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Regular packs - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
-<body><main><div id="packs"></div>
+<title>Regular packs - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
+<body><main><div id="packs"></div><section id="rotation"></section>
 <p class="note">Variations of the same pack (named like "Pack - Option") share one tile; open it to switch between the options and prices. A base pack sets the value of the items marked base in it: the item gets the dollars in its "value" column, or, when that is blank, what is left of the pack price after the pack's other items are priced. That is why base packs sit close to 1.00x. Every other pack is valued with those item values.</p></main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
 <script>
 header("packs.html");
-Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] }))]).then(([m, { packs }]) => {
+Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), table("rotation").catch(() => [])]).then(([m, { packs }, rules]) => {
   const root = document.getElementById("packs");
   if (!packs.length) {
     root.innerHTML = `<div class="card"><h2>No regular packs yet</h2><p class="dim">Add a <strong>packs</strong> tab to the sheet with the columns pack, price, category, item, qty, base and value (one row per item), publish it as CSV and paste the link next to <code>packs</code> in config.js.</p></div>`;
     return;
   }
   // Variations ("Pack - Option" names or the same group column) become one tile each, with price tiers of the same pack joined
-  packShelf(root, packFamilies(scorePacks(m, packs), true), "All packs", "name");
+  const fams = packFamilies(scorePacks(m, packs), true), rotating = rotationPacks(fams, rules), open = packShelf(root, fams, "All packs", "name");
+  rotationCalendar(document.getElementById("rotation"), rotating, open);
 });
 </script></body></html>

@@ -1,30 +1,37 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Item finder - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>Item finder - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
 <body><main>
-<div class="tiles-head finder-search"><div><h2><label for="q">Which item are you after?</label></h2><p>Covers regular packs, pop-up packs, events running now and the permanent shops.</p></div>
+<div class="tiles-head finder-search"><div><h2><label for="q">Which item are you after?</label></h2><p>See the best packs and shops for it, available now or all of them.</p></div>
 <input type="search" id="q" list="items" placeholder="Type an item, e.g. Truegold" autocomplete="off"><datalist id="items"></datalist></div>
 <nav class="shop-row" id="quick" aria-label="Popular items"></nav>
 <div id="result"></div>
-<p class="note">Packs are ranked by ratio: what everything inside is worth at regular pack rates, divided by the price. The share is how much of that worth comes from the item you picked, so a high ratio with a small share means the deal is mostly other things. Shops are ranked by how close the item comes to the best $ per token in that shop (or that tier of it), since tokens from different shops can't be compared directly. Event packs and shops only count while their event is running; every pack on the Pop-up packs page counts.</p></main>
+<p class="note">Packs are ranked by ratio: what everything inside is worth at regular pack rates, divided by the price. The share is how much of that worth comes from the item you picked, so a high ratio with a small share means the deal is mostly other things. Shops are ranked by how close the item comes to the best $ per token in that shop (or that tier of it), since tokens from different shops can't be compared directly. “Available now” leaves out rotational packs that are out of the store and events that are not running. “All” adds those, but not seasonal events that have ended.</p></main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
 <script>
 header("finder.html");
-Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popups"), get("shops"), get("events").catch(() => ({ events: [] }))])
-.then(([m, { packs }, { popups }, { shops }, { events: meta }]) => {
+Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popups"), get("shops"), get("events").catch(() => ({ events: [] })), table("rotation").catch(() => [])])
+.then(([m, { packs }, { popups }, { shops }, { events: meta }, rules]) => {
   const k = s => String(s || "").trim().toLowerCase();
   const evMeta = name => meta.find(x => k(x.event) === k(name));
-  const running = name => { const md = evMeta(name); return !!md && eventStatus(md).state === "active"; };
+  // Whether a pack or shop can be had right now. note says why not; gone is a seasonal event that ended or has no dates, which is never listed
+  const live = x => {
+    const name = x.event || x.recurring;
+    if (!name) return { on: true };
+    const md = evMeta(name), st = md ? eventStatus(md) : { state: "past" };
+    return st.state === "active" ? { on: true } : st.state === "upcoming" ? { on: false, note: "starts " + soon(st.start) } : { on: false, note: "not on now", gone: !x.recurring };
+  };
+  const soon = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const evPage = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : "event.html?e=" + encodeURIComponent(p.event);
 
-  // What is on sale right now
+  // Everything that is on sale or comes back; what is out right now is marked on: false
   const regular = scorePacks(m, packs).map(p => ({ ...p, where: "Regular pack", href: `packs.html?pack=${encodeURIComponent(p.name)}&price=${p.price}` }));
-  const livePopups = scorePacks(m, popups.filter(p => p.event || p.recurring ? running(p.event || p.recurring) : true))
-    .map(p => ({ ...p, where: p.event || p.recurring || "Pop-up", href: p.event || p.recurring ? evPage(p) : `popups.html?pack=${encodeURIComponent(p.name)}&price=${p.price}` }));
+  const livePopups = scorePacks(m, popups.filter(p => !live(p).gone))
+    .map(p => ({ ...p, ...live(p), where: p.event || p.recurring, href: evPage(p) }));
   const allPacks = [...regular, ...livePopups];
-  const liveShops = shops.filter(s => s.event || s.recurring ? running(s.event || s.recurring) : true)
-    .map(s => ({ ...s, where: s.event || s.recurring || "Permanent shop", href: s.event || s.recurring ? evPage(s) : "shops.html#" + slug(s.name) }));
+  const liveShops = shops.filter(s => !live(s).gone)
+    .map(s => ({ ...s, ...live(s), where: s.event || s.recurring || "Permanent shop", href: s.event || s.recurring ? evPage(s) : "shops.html#" + slug(s.name) }));
 
   // Every item name the guide knows, for the search suggestions
   const names = new Map(), seen = {};
@@ -37,14 +44,16 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
   // Round icons: the priced items with a picture that turn up in the most packs and shops
   const quick = document.getElementById("quick");
   quick.innerHTML = sorted.filter(n => itemImg(n, true) && m[n]).sort((a, b) => (seen[k(b)] || 0) - (seen[k(a)] || 0)).slice(0, 10)
-    .map(n => `<a href="finder.html?item=${encodeURIComponent(n)}" data-item="${esc(n)}"><span><img src="${itemImg(n)}" alt="" width="46" height="46"></span>${esc(n)}</a>`).join("");
+    .map(n => `<a href="finder.html?item=${encodeURIComponent(n)}" data-item="${esc(n)}"><span${glow(itemImg(n))}><img src="${itemImg(n)}" alt="" width="46" height="46"></span>${esc(n)}</a>`).join("");
 
   // Every pack with its family, so a pack in the results opens the same panel as on the pack pages.
   // Grouped per event, so packs from different events are never joined
   const fams = new Map(), famKey = p => [p.where, p.name, p.price].join("|");
   [...new Set(allPacks.map(p => p.where))].forEach(w => packFamilies(allPacks.filter(p => p.where === w), true)
     .forEach(f => { packExtras(f); f.variants.forEach(v => fams.set(famKey(v), [f, v])); }));
-  const openPack = packSheet(document.querySelector("main"), v => ({ href: v.href, text: v.where === "Regular pack" ? "See it on the Regular packs page" : v.where === "Pop-up" ? "See it on the Pop-up packs page" : `Go to the ${v.where} page` }));
+  rotationPacks([...new Set([...fams.values()].filter(([, v]) => v.where === "Regular pack").map(([f]) => f))], rules);
+  regular.forEach(p => { const r = fams.get(famKey(p))[0].rota; p.on = !r || r.on; p.note = r && r.back; });
+  const openPack = packSheet(document.querySelector("main"), v => ({ href: v.href, text: v.where === "Regular pack" ? "See it on the Regular packs page" : `Go to the ${v.where} page` }));
 
   // A picture per shop: the event's own picture when it has one, else the same icon as on the Permanent event shops page
   const permanent = liveShops.filter(s => !s.event && !s.recurring), icons = shopFaces(permanent.map(s => shopData(m, s)));
@@ -52,31 +61,44 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
 
   const input = document.getElementById("q"), out = document.getElementById("result");
 
-  // One numbered list. The number is the place by the first sort (ties share it) and stays with the row when sorted another way
-  function rankList(el, title, note, rows, sorts, row) {
+  // One numbered list. The number is the place by the first sort, or by units when sorted by units (ties share it), and stays with the row
+  // when sorted another way. view keeps the sort between items
+  function rankList(el, title, note, rows, sorts, row, view) {
     const main = sorts[0][0];
-    rows.forEach(r => (r.place = r[main] == null ? null : 1 + rows.filter(x => x[main] != null && +x[main].toFixed(4) > +r[main].toFixed(4)).length));
-    let key = main, dir = sorts[0][2];
+    let key = view.key || main, dir = view.dir || sorts[0][2];
     const paint = () => {
       const x = r => typeof r[key] === "string" ? r[key].toLowerCase() : r[key];
+      const rank = key === "qty" ? key : main;
+      rows.forEach(r => (r.place = r[rank] == null ? null : 1 + rows.filter(y => y[rank] != null && +y[rank].toFixed(4) > +r[rank].toFixed(4)).length));
       const list = [...rows].sort((a, b) => x(a) == null ? 1 : x(b) == null ? -1 : (x(a) > x(b) ? 1 : x(a) < x(b) ? -1 : 0) * dir || (a.place || Infinity) - (b.place || Infinity));
       el.innerHTML = `<div class="shop-top"><div><h2>${title}</h2><p>${note}</p></div>
         ${rows.length > 1 ? `<div class="seg" role="group" aria-label="Sort by">${sorts.map(([s, l]) => `<button type="button" data-k="${s}" aria-pressed="${s === key}">${l} <span aria-hidden="true">${s === key ? (dir === 1 ? "↑" : "↓") : ""}</span></button>`).join("")}</div>` : ""}</div>
-        <ul class="inside ranks">${list.map(r => { const c = row(r); return `<li><a href="${esc(r.href)}" data-i="${rows.indexOf(r)}"><span class="place${r.place && r.place <= 3 ? " p" + r.place : ""}" aria-label="${r.place ? "Rank " + r.place : "Unranked"}">${r.place || "–"}</span><img class="item-img" src="${c.pic}" alt=""><span class="what"><strong>${esc(c.name)}</strong>${c.info}</span>
+        <ul class="inside ranks">${list.map(r => { const c = row(r, key); return `<li><a href="${esc(r.href)}" data-i="${rows.indexOf(r)}"><span class="place${r.place && r.place <= 3 ? " p" + r.place : ""}" aria-label="${r.place ? "Rank " + r.place : "Unranked"}">${r.place || "–"}</span><img class="item-img" src="${c.pic}" alt=""><span class="what"><strong>${esc(c.name)}</strong>${c.info}</span>
           <span class="score">${c.score == null ? '<span class="pill amber">unpriced</span>' : `<strong>${c.score}</strong><span class="bar"><i style="width:${Math.round(c.fill * 100)}%"></i></span><span class="dim">${c.under}</span>`}</span></a></li>`; }).join("")}</ul>`;
     };
     el.addEventListener("click", e => {
       const b = e.target.closest(".seg button");
       if (!b) return;
-      const s = b.dataset.k; dir = s === key ? -dir : sorts.find(x => x[0] === s)[2]; key = s; paint();
+      const s = b.dataset.k; dir = s === key ? -dir : sorts.find(x => x[0] === s)[2]; key = s; view.key = key; view.dir = dir; paint();
       el.querySelector(`[data-k="${s}"]`).focus({ preventScroll: true });
     });
     paint();
   }
 
+  const packView = {}, shopSort = {};
+  // "Available now" or "All"; the choice stays while you look at other items
+  let everything = new URLSearchParams(location.search).get("show") === "all", shown = "";
+  out.addEventListener("click", e => {
+    const b = e.target.closest("[data-all]");
+    if (!b) return;
+    everything = b.dataset.all === "1"; show(shown);
+    out.querySelector('[data-all][aria-pressed="true"]').focus({ preventScroll: true });
+  });
+
   function show(item) {
     const v = m[item];
-    history.replaceState(null, "", "?item=" + encodeURIComponent(item));
+    shown = item;
+    history.replaceState(null, "", "?item=" + encodeURIComponent(item) + (everything ? "&show=all" : ""));
     document.title = item + " - Item finder - Mira’s KS Value Guide";
     quick.querySelectorAll("a").forEach(a => {
       if (a.dataset.item !== item) return a.removeAttribute("aria-current");
@@ -85,32 +107,40 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
     });
 
     // Packs that contain the item, best ratio first
-    const packRows = allPacks.map(p => {
+    const listed = x => everything || x.on;
+    const packsWith = allPacks.map(p => {
       const l = p.lines.find(l => k(l.item) === k(item));
       return l && { ...p, qty: l.qty, share: l.worth != null && p.worth ? l.worth / p.worth : null };
-    }).filter(Boolean);
+    }).filter(Boolean), packRows = packsWith.filter(listed);
     const topRatio = Math.max(0, ...packRows.map(r => r.ratio || 0));
+    // The pack that gives the most of the item at its price, when there is more than one to compare
+    packRows.forEach(r => { const same = packRows.filter(x => x.price === r.price && isFinite(x.qty)); r.most = same.length > 1 && r.qty === Math.max(...same.map(x => x.qty)) && same.some(x => x.qty < r.qty); });
 
     // Shops that sell it, ranked within the shop's own tier like the shop pages
-    const shopRows = liveShops.flatMap(s => shopTiers(s).flatMap(g => {
+    const shopsWith = liveShops.flatMap(s => shopTiers(s).flatMap(g => {
       const view = shopView(m, { ...s, items: g.items });
       const ranked = view.rows.filter(r => r.rank).length;
-      return view.rows.filter(r => k(r.item) === k(item)).map(r => ({ ...r, shop: s.name, pic: shopPic(s), where: s.where, href: s.href, of: ranked }));
-    }));
+      return view.rows.filter(r => k(r.item) === k(item)).map(r => ({ ...r, shop: s.name, pic: shopPic(s), where: s.where, on: s.on, note: s.note, href: s.href, of: ranked }));
+    })), shopRows = shopsWith.filter(listed);
 
     const count = (c, w) => c + " " + w + (c === 1 ? "" : "s");
-    out.innerHTML = `<section class="card item-head"><img src="${itemImg(item)}" alt="" width="84" height="84"><div>
+    // How many more there are under "All", for a list that is empty right now
+    const more = (all, rows) => all.length > rows.length ? ` Choose “All” to see ${all.length - rows.length} that ${all.length - rows.length === 1 ? "comes" : "come"} back.` : "";
+    const away = x => x.on ? "" : `<span class="pill grey">${esc(x.note ? x.note[0].toUpperCase() + x.note.slice(1) : "Not on now")}</span>`;
+    out.innerHTML = `<section class="item-head"><span class="disc"${glow(itemImg(item))}><img src="${itemImg(item)}" alt="" width="76" height="76"></span><div>
         <h2>${esc(item)}</h2>
-        <p>${v ? `Worth <strong>${fmtUnit(v.unit)}</strong> each, set by ${v.pack ? `<a href="packs.html?pack=${encodeURIComponent(v.pack)}">${esc(v.source)}</a>` : esc(v.source)}` : "No pack price yet, so packs and shops can't be valued on this item"}</p></div></section>
+        ${v ? `<p class="each"><strong>${fmtUnit(v.unit)}</strong> each</p><p>Set by ${v.pack ? `<a href="packs.html?pack=${encodeURIComponent(v.pack)}">${esc(v.source)}</a>` : esc(v.source)}</p>` : "<p>No pack price yet, so packs and shops can't be valued on this item</p>"}</div>
+        <div class="seg" role="group" aria-label="Packs and shops to show"><button type="button" data-all="0" aria-pressed="${!everything}">Available now</button><button type="button" data-all="1" aria-pressed="${everything}">All</button></div></section>
       <div class="found"><section class="card shop-view" id="r-packs"></section><section class="card shop-view" id="r-shops"></section></div>`;
     const packsEl = document.getElementById("r-packs"), shopsEl = document.getElementById("r-shops");
 
     if (packRows.length) {
-      rankList(packsEl, "Best packs", `${count(packRows.length, "pack")} on sale with it. Tap one to see inside.`, packRows, [["ratio", "Best ratio", -1], ["price", "Price", 1], ["share", "Item share", -1]], r => ({
+      rankList(packsEl, "Best packs", `${count(packRows.length, "pack")} ${everything ? "with it, on sale now or coming back" : "on sale with it"}. Tap one to see inside.`, packRows, [["ratio", "Ratio", -1], ["qty", "Units", -1], ["price", "Price", 1], ["share", "Share", -1]], (r, key) => ({
         pic: itemImg(leadItem(r)), name: r.name,
-        info: `<span class="dim">${isFinite(r.qty) ? r.qty.toLocaleString() + " for " : ""}${money(r.price)}${r.share == null ? "" : `, ${Math.round(r.share * 100)}% of its worth`}</span>${r.where === "Regular pack" ? "" : `<span class="mpicks"><span class="pill green">${esc(r.where)}</span></span>`}`,
-        score: r.ratio.toFixed(2) + "x", fill: topRatio ? r.ratio / topRatio : 0, under: verdict(r)[0]
-      }));
+        info: `<span class="dim">${isFinite(r.qty) ? r.qty.toLocaleString() + " for " : ""}${money(r.price)}${r.share == null ? "" : `, ${Math.round(r.share * 100)}% of its worth`}</span>${r.where === "Regular pack" && r.on && !r.most ? "" : `<span class="mpicks">${r.most ? `<span class="pill c1">Most at ${money(r.price)}</span>` : ""}${r.where === "Regular pack" ? "" : `<span class="pill ${r.on ? "green" : "grey"}">${esc(r.where)}</span>`}${away(r)}</span>`}`,
+        ...(key === "qty" ? { score: isFinite(r.qty) ? r.qty.toLocaleString() : "–", fill: (r.qty || 0) / Math.max(1, ...packRows.map(x => x.qty || 0)), under: r.ratio.toFixed(2) + "x" }
+          : { score: r.ratio.toFixed(2) + "x", fill: topRatio ? r.ratio / topRatio : 0, under: verdict(r)[0] })
+      }), packView);
       // Open the pack here; a click with a modifier key still follows the link
       packsEl.addEventListener("click", e => {
         const a = e.target.closest("a[data-i]"), hit = a && fams.get(famKey(packRows[+a.dataset.i]));
@@ -118,15 +148,15 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
         e.preventDefault();
         openPack(...hit);
       });
-    } else packsEl.innerHTML = `<h2>Best packs</h2><p class="dim">No pack on sale right now has ${esc(item)}.</p>`;
+    } else packsEl.innerHTML = `<h2>Best packs</h2><p class="dim">${everything ? `No pack has ${esc(item)}.` : `No pack on sale right now has ${esc(item)}.${more(packsWith, packRows)}`}</p>`;
 
     if (shopRows.length)
-      rankList(shopsEl, "Best shops", `${count(shopRows.length, "open offer")}. The score compares it with the best item in that shop.`, shopRows, [["pct", "Best value", -1], ["shop", "Shop", 1]], r => ({
+      rankList(shopsEl, "Best shops", `${count(shopRows.length, everything ? "offer" : "open offer")}. The score compares it with the best item in that shop.`, shopRows, [["pct", "Best value", -1], ["shop", "Shop", 1]], r => ({
         pic: r.pic, name: r.shop,
-        info: `<span class="dim">${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${r.tier ? ", " + esc(r.tier) : ""}${r.rank ? `, #${r.rank} of ${r.of} in shop` : ""}</span>${r.pick || r.f2p || r.where !== "Permanent shop" ? `<span class="mpicks">${r.where !== "Permanent shop" && k(r.where) !== k(r.shop) ? `<span class="pill green">${esc(r.where)}</span>` : ""}${pickTags(r)}</span>` : ""}`,
+        info: `<span class="dim">${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${r.tier ? ", " + esc(r.tier) : ""}${r.rank ? `, #${r.rank} of ${r.of} in shop` : ""}</span>${r.pick || r.f2p || r.where !== "Permanent shop" ? `<span class="mpicks">${r.where !== "Permanent shop" && k(r.where) !== k(r.shop) ? `<span class="pill ${r.on ? "green" : "grey"}">${esc(r.where)}</span>` : ""}${away(r)}${pickTags(r)}</span>` : ""}`,
         score: r.pct == null ? null : Math.round(r.pct * 100) + "%", fill: r.pct || 0, under: fmt(r.perToken, 6)
-      }));
-    else shopsEl.innerHTML = `<h2>Best shops</h2><p class="dim">No open shop sells ${esc(item)} right now.</p>`;
+      }), shopSort);
+    else shopsEl.innerHTML = `<h2>Best shops</h2><p class="dim">${everything ? `No shop sells ${esc(item)}.` : `No open shop sells ${esc(item)} right now.${more(shopsWith, shopRows)}`}</p>`;
   }
 
   const pick = () => { const n = names.get(k(input.value)); if (n) show(n); };
@@ -138,6 +168,7 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
     e.preventDefault();
     input.value = a.dataset.item; show(a.dataset.item);
   });
+  clearSkeleton();
   const start = names.get(k(new URLSearchParams(location.search).get("item")));
   if (start) { input.value = start; show(start); }
 });

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Masterlist - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>Masterlist - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
 <body><main><div id="t"></div>
 <p class="note">Each value is the share of a regular pack's price assigned to the item, divided by its quantity. Sources are listed per item. Last updated: see README.</p></main>
 <script src="config.js"></script>
@@ -32,24 +32,24 @@ unitValues().then(m => {
       `<tfoot><tr><td>${odds ? "Expected value" : "Value"} of one chest</td><td></td><td></td><td></td><td>${fmt(c.unit)}</td></tr></tfoot></table>${notes}</div>`;
   };
 
-  // One tile per item. The tile opens the Item finder; "?" on a chest opens its contents
+  // One tile per item. The arrow opens the Item finder, the source opens the base pack that sets the value; "?" on a chest opens its contents
   const el = document.getElementById("t"), sorts = [["item", "Name", 1], ["unit", "Value", -1], ["source", "Source", 1]];
   let key = "item", dir = 1, q = "";
-  el.innerHTML = `<div class="tiles-head"><div><h2>Item values</h2><p>Tap an item to find the best place to get it, or <strong>?</strong> on a chest to see what is inside.</p></div>
+  el.innerHTML = `<div class="tiles-head"><div><h2>Item values</h2><p>Tap an arrow to find the best place to get that item, or <strong>?</strong> on a chest to see what is inside.</p></div>
     <input type="search" placeholder="Search items" aria-label="Search items">
     <div class="seg" role="group" aria-label="Sort by">${sorts.map(([k, l]) => `<button type="button" data-k="${k}">${l} <span aria-hidden="true"></span></button>`).join("")}</div></div>
-    <ul class="item-tiles small"></ul><dialog class="sheet" aria-labelledby="sheet-h"></dialog>`;
-  const grid = el.querySelector(".item-tiles"), sheet = el.querySelector("dialog");
+    <ul class="soft-rows"></ul><dialog class="sheet" aria-labelledby="sheet-h"></dialog>`;
+  const grid = el.querySelector(".soft-rows"), sheet = el.querySelector("dialog");
   const draw = () => {
     const list = rows.filter(r => r.item.toLowerCase().includes(q)).sort((a, b) => {
       const c = key === "unit" ? a.unit - b.unit : String(a[key]).localeCompare(String(b[key]), "en", { numeric: true });
       return c * dir || a.item.localeCompare(b.item, "en", { numeric: true });
     });
-    grid.innerHTML = list.map(r => `<li class="item-tile"><span class="pic"><img src="${itemImg(r.item)}" alt="" width="72" height="72" loading="lazy"></span>
-      <a class="name" href="finder.html?item=${encodeURIComponent(r.item)}">${esc(r.item)}</a>
-      ${r.pack ? `<a class="src" href="packs.html?pack=${encodeURIComponent(r.pack)}" title="See this base pack: ${esc(r.source)}">${esc(r.source)}</a>` : `<span class="src" title="${esc(r.source)}">${esc(r.source)}</span>`}
-      <span class="foot"><strong>${fmtUnit(r.unit)}</strong><span class="go-dot">${icon("go")}</span></span>
-      ${r.chest ? `<button type="button" class="ask" data-i="${rows.indexOf(r)}" aria-label="See what is inside ${esc(r.item)}">?</button>` : ""}</li>`).join("") || '<li class="dim none">No items match that search.</li>';
+    grid.innerHTML = list.map(r => `<li class="soft-row"><span class="well"${glow(itemImg(r.item))}><img src="${itemImg(r.item)}" alt="" width="46" height="46" loading="lazy"></span>
+      <span class="text"><span class="name">${esc(r.item)}</span>
+      ${r.pack ? `<a class="src" href="packs.html?pack=${encodeURIComponent(r.pack)}" title="See this base pack: ${esc(r.source)}">${esc(r.source)}</a>` : `<span class="src" title="${esc(r.source)}">${esc(r.source)}</span>`}</span>
+      <strong>${fmtUnit(r.unit)}</strong>
+      <span class="acts">${r.chest ? `<button type="button" class="soft-btn ask" data-i="${rows.indexOf(r)}" aria-label="See what is inside ${esc(r.item)}">?</button>` : ""}<a class="soft-btn go" href="finder.html?item=${encodeURIComponent(r.item)}" aria-label="Find the best place to get ${esc(r.item)}">${icon("go")}</a></span></li>`).join("") || '<li class="dim none">No items match that search.</li>';
     el.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.k === key; b.setAttribute("aria-pressed", on); b.lastElementChild.textContent = on ? (dir === 1 ? "↑" : "↓") : ""; });
   };
   el.querySelector("input").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); draw(); });

@@ -1,0 +1,615 @@
+/* Storybook look for every page: a frosted panel over the welcome painting. Rules with .dash are for the dashboard only. Colors come from that painting: poppy red, cream stone, sky blue, straw gold */
+.t3.story{--ink:#43303a;--title:#542b2a;--mute:#715d66;--line:#f1e4dc;--head:#f8ece5;--hover:#fdf5f0;--panel:#fcf4ee;--plum:#43508f;--plum-d:#9db4e4;
+  /* --plum (navy) with white words is for main buttons and whatever is selected */
+  --accent:#c93f34;--accent-i:#a5302a;--accent-s:#fde1db;--violet:var(--accent);--grape:#6675bb;--grape-s:#e5e9fa;--grape-i:#414f94;--ember:#d9793f;--ember-s:#fde8d8;--green:#6f8a53;--green-s:#e6efdb;--green-i:#46602c;--butter:#dda93f;--butter-s:#fbefcf;--butter-i:#7a5200;
+  --lift:0 6px 20px rgba(84,64,104,.09);background:#b9c6ea}
+.story::before{content:"";position:fixed;inset:-20px;z-index:-1;background:linear-gradient(rgba(206,217,250,.5),rgba(206,217,250,.5)),url(images/backdrop.webp) center/cover}
+.t3.dash h2{margin:0;font-size:1.15rem;font-weight:700}.t3.story h2{color:var(--title)}
+.t3.story .card{border:0;border-radius:24px;background:var(--glass);box-shadow:var(--glass-edge)}
+.t3.story .tagline{display:none}
+.story .logo path:nth-child(1){fill:#c93f34}.story .logo path:nth-child(2){fill:#f7b3a4}.story .logo path:nth-child(3){fill:#e8705f}
+.t3.story .credits{color:var(--mute)}
+
+/* Dashboard greeting */
+.t3.dash .page-head{overflow:visible;margin:0 0 22px;padding:0;color:var(--ink)}
+.t3.dash .page-head .eyebrow{display:none}
+.t3.dash .page-head h1{margin:2px 0 0;color:var(--title);font-size:1.75rem;text-shadow:none}
+.t3.dash .page-head .sub{margin:2px 0 0;color:var(--mute);text-shadow:none}
+.t3.dash .page-head .topbar{position:static;height:auto;margin:0;justify-content:flex-start}
+.t3.dash .page-head .kd-chip{padding:0;background:none;color:var(--mute);text-shadow:none}
+
+/* Search and calendar */
+.t3.story :is(.menu-btn,.floatbar .bell){color:var(--title)}
+.t3.story :is(.menu-btn,.floatbar .bell)[aria-expanded=true]{color:#fff}
+/* Clear glass, shared by the pack tiles, pack pop-up, Pack builder and side menu: one soft white rim, no tint. --glass-in is for places you type or read inside a panel */
+.t3.story{--glass:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,.4));--glass-edge:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 10px 3px rgba(255,255,255,.65),-3px -3px 10px rgba(255,255,255,.55),2px 8px 20px rgba(95,80,100,.11),0 1px 4px rgba(95,80,100,.06);
+--glass-btn:linear-gradient(170deg,rgba(255,255,255,.9),rgba(255,255,255,.5));--glass-btn-edge:inset 0 0 0 1px rgba(255,255,255,.85),0 3px 9px rgba(95,80,100,.13),0 1px 2px rgba(95,80,100,.07);--glass-in:rgba(255,255,255,.5);--glass-in-edge:inset 0 0 0 1px rgba(95,80,100,.1),inset 0 1px 5px rgba(95,80,100,.09);--glass-line:rgba(95,80,100,.12)}
+/* Gray tags: not on now, and poor value */
+.t3.story .pill:is(.grey,.rose){background:#e9e7ec;color:#625f6e}
+/* Search boxes, sort buttons and category pills. Inside a card the sort buttons sit in a lighter inset */
+.t3.story .tiles-head input,.t3.story .seg,.t3.story .cat-row .chip:not([aria-current]){border:0;background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}
+.t3.story :is(.card,.item-head) .seg{background:var(--glass-in);box-shadow:var(--glass-in-edge)}
+.t3.story .inside li+li{border-color:var(--glass-line)}.story .score .bar{background:var(--glass-line)}.story .ranks .place:not(.p1,.p2,.p3){background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}
+.t3.story .ranks a:hover .what strong{color:var(--plum)}
+/* The circle or square behind an item picture glows in the item's own colour (--h and --s, set by glow in app.js) */
+.t3.story [data-glow][data-glow]{--h:32;--s:60%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.6),hsl(var(--h) var(--s) 78%/.42) 80%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 0 9px 2px rgba(255,255,255,.5),0 6px 20px hsl(var(--h) var(--s) 74%/.38)}.t3.story [data-glow][data-glow]::before{content:none}
+.t3.story [data-glow][data-glow] img{filter:contrast(.8) brightness(1.13) saturate(.95) drop-shadow(0 5px 7px hsl(var(--h) var(--s) 70%/.6))}
+/* Frosted glass: whatever is behind shows through softly, with a bright rim where light catches the edge */
+.t3.story :is(.menu-btn,.floatbar .bell),.slide-go{
+  background:linear-gradient(145deg,rgba(255,255,255,var(--g1,.74)),rgba(255,255,255,var(--g2,.3)) 55%,rgba(255,255,255,var(--g3,.5)));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 1px 1.5px 1px rgba(255,255,255,.9),inset -1px -2px 4px rgba(255,255,255,.4),0 6px 18px rgba(74,60,110,.2);
+  -webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5)}
+.t3.story :is(.menu-btn,.floatbar .bell)[aria-expanded=true],.slide.sim .slide-go{color:#fff;background:var(--plum);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 1px 1.5px 1px rgba(255,255,255,.6),0 8px 20px rgba(67,80,143,.3)}
+.t3.story :is(.menu-btn,.floatbar .bell):focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:none}
+.t3.story .floatbar .badge{border-color:#fff}
+/* Shop and item circles: raised cream in a pressed-in ring, like the ones on the pack tiles */
+.t3.story .shop-row a span{position:relative;isolation:isolate;border-color:#f3e9e1;background:linear-gradient(135deg,#eadcd3,#f5ece5 38%,#fbf5f0);box-shadow:inset 2px 2px 5px rgba(150,112,92,.2),inset -2px -2px 5px rgba(255,255,255,.6)}
+.t3.story .shop-row a span::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;background:linear-gradient(140deg,#fefaf7 15%,#f9f0e9 55%,#f6e6dc);box-shadow:-2px -2px 5px rgba(255,255,255,.7),3px 4px 9px rgba(150,112,92,.24);transition:box-shadow .2s}
+.shop-row img{filter:drop-shadow(0 3px 2px rgba(120,60,45,.24))}
+/* Only the circle reacts: no block of color behind it from the menu's hover and selected styles */
+.t3.story .shop-row a:is(:hover,[aria-current]){background:none;box-shadow:none;color:var(--ink)}
+/* The shops page spreads its shops across the full width; on phones the row still scrolls sideways */
+@media(min-width:641px){#shops .shop-row{flex-wrap:nowrap;justify-content:space-between;gap:4px}.t3 #shops .shop-row a{flex:0 1 112px;min-width:0}}
+/* Round shop pictures fill the raised circle, leaving a thin cream rim */
+.t3.story .shop-row a span img[src*="/shop-"]{width:100%;height:100%;border-radius:50%;filter:none;box-shadow:0 4px 11px rgba(95,80,100,.2);transition:box-shadow .2s}
+/* These pictures are round already, so there is no circle or ring behind them. The chosen shop gets a navy ring */
+.t3.story .shop-row a span:has(img[src*="/shop-"]){border:0;background:none;box-shadow:none}.t3.story .shop-row a span:has(img[src*="/shop-"])::before{content:none}
+.t3.story .shop-row a[aria-current] img[src*="/shop-"]{box-shadow:0 0 0 3px var(--plum),0 4px 11px rgba(67,80,143,.26)}
+.t3.story .soft-row .well img[src*="/shop-"]{width:86%;height:86%;border-radius:50%}
+@media(hover:hover){.t3.story .shop-row a:hover span::before{box-shadow:-3px -3px 7px rgba(255,255,255,.85),5px 6px 12px rgba(150,112,92,.32)}}
+@media(hover:hover){.slide.event:hover .slide-go{--g1:.55;--g2:.28;--g3:.4}}
+/* The floating buttons are plain clear glass: no tint, one thin white rim and a faint shadow below. The blur keeps them readable while the page scrolls under them */
+.t3.story :is(.menu-btn,.floatbar .bell):not([aria-expanded=true]){background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.4));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 0 6px 1px rgba(255,255,255,.45),0 8px 18px rgba(90,75,80,.1),0 1px 4px rgba(90,75,80,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media(hover:hover){.t3.story :is(.menu-btn,.floatbar .bell):not([aria-expanded=true]):hover{color:var(--title);background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.62));box-shadow:inset 0 0 0 1px #fff,0 10px 22px rgba(90,75,80,.15),0 1px 4px rgba(90,75,80,.08)}}
+.t3.story .searchpop input::-webkit-search-cancel-button{display:none}
+.t3.story .searchpop input::placeholder{text-overflow:ellipsis}.t3.story .searchpop input:placeholder-shown{text-overflow:ellipsis}
+
+/* Two columns: welcome picture, events and packs on the left, shops and the about text on the right */
+.board{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,23vw,480px);gap:28px;align-items:start}
+.board-main,.board-side{display:flex;flex-direction:column;gap:24px;min-width:0}
+.t3.dash .board section{margin:0}
+.row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.row-head a{padding:4px 0;color:var(--accent-i);font-size:.88rem;font-weight:600;text-decoration:none}
+.row-head a:hover{text-decoration:underline}
+.dash :is(.row-head a,.pack-card,.shop-row a):focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
+
+/* Welcome picture */
+.welcome{position:relative;overflow:hidden;border-radius:30px;box-shadow:0 16px 38px rgba(84,64,104,.2)}
+.welcome img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:50% 35%}
+
+/* Event tiles: two across where they fit, else stacked. An odd number gets a "coming soon" tile */
+.now{container:now/inline-size}.banners{display:grid;gap:16px;overflow:visible!important}@container now (min-width:676px){.banners{grid-template-columns:1fr 1fr}}
+.now-empty{grid-column:1/-1}
+.slide{position:relative;box-sizing:border-box;min-height:214px;display:flex;align-items:center;padding:20px 22px;overflow:hidden;border-radius:26px;color:#fff;text-decoration:none;box-shadow:var(--lift);background:linear-gradient(100deg,var(--t1) 22%,var(--t2) 58%,var(--t3)),url(images/banner-scene.webp) center/cover}
+.slide:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.slide.soon{--t1:rgba(253,246,240,.96);--t2:rgba(250,238,230,.76);--t3:rgba(248,234,228,.2);color:var(--title)}.soon .slide-text{max-width:80%}.soon .slide-desc{color:#604a45}
+@container now (max-width:675px){.banners .slide.soon,.banners .slide.skel:last-child{min-height:104px}}
+.slide.event{--t1:rgba(56,69,138,.97);--t2:rgba(80,99,176,.68);--t3:rgba(150,170,232,.1)}
+.slide.event:nth-child(3n+2){--t1:rgba(142,43,40,.97);--t2:rgba(186,66,54,.68);--t3:rgba(240,150,120,.1)}
+.slide.event:nth-child(3n){--t1:rgba(66,88,54,.97);--t2:rgba(96,120,76,.68);--t3:rgba(190,204,140,.1)}
+/* An event with a shop: night market scene, then a cream bar with its three best items */
+.slide.has-shop{--sky:linear-gradient(180deg,#3a4889,#5669b4);--veil:rgba(62,76,146,.86);display:flex;flex-direction:column;align-items:stretch;padding:0;background:var(--scene,var(--sky)) left bottom/300% auto;box-shadow:0 10px 24px rgba(67,80,143,.24)}
+.slide.has-shop:nth-child(3n+2){--sky:linear-gradient(180deg,#6b3150,#b0586a);--veil:rgba(116,52,82,.86)}.slide.has-shop:nth-child(3n){--sky:linear-gradient(180deg,#4a3a78,#7d68b4);--veil:rgba(80,64,128,.86)}
+.market{position:relative;flex:1;display:flex;align-items:center;padding:18px 20px;overflow:hidden;background:var(--sky)}
+.nightmarket{position:absolute;right:0;top:0;width:min(100%,410px);height:calc(100% + 1px);overflow:visible}
+.market::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--veil) 34%,transparent 68%)}
+/* With a painted picture: tall enough to show its subject whole. On narrow tiles it is framed on the subject, and the best buy is left to the bar */
+.market.photo{--veil:rgba(44,56,124,.5);flex:1 0 auto;box-sizing:border-box;min-height:165px}.scene-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 78%}
+@container(min-width:481px){.market.photo{aspect-ratio:3.6}}
+@container(max-width:480px){.market.photo{min-height:186px;align-items:flex-start}.scene-pic{object-position:73% 50%}.photo .slide-desc{display:none}.photo .slide-text{max-width:none!important}.photo .ends{margin-top:12px}}
+.has-shop .slide-text{z-index:1;max-width:58%;pointer-events:none}.has-shop .slide-text>*{text-shadow:0 1px 8px rgba(40,48,100,.45)}
+/* Icy glass: the snow behind shows through, with a rim kept faint so the title leads */
+.has-shop .ends{position:relative;display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px 7px 11px;border-radius:99px;color:#fff;font-size:.84rem;font-weight:600;line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px rgba(30,42,104,.7);
+  background:linear-gradient(145deg,rgba(226,243,255,.24),rgba(190,218,255,.12) 55%,rgba(214,236,255,.18));
+  box-shadow:inset 0 0 0 1px rgba(232,246,255,.3),inset 0 1px 1px rgba(255,255,255,.4),0 3px 10px rgba(28,40,100,.16);
+  -webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(.88);backdrop-filter:blur(7px) saturate(1.5) brightness(.88)}
+.ends b{font-weight:inherit;font-variant-numeric:tabular-nums}.dash .ends>svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1}
+.dash :where(.ends,.rewards)>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--plum);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* The bar is see-through white over the calm lower left of the event's own picture (or its sky), so it suits any colors. The glass is its own layer: on the bar itself it would trap the buttons under the tile's link */
+.rewards::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.66);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}.rewards>*{position:relative}
+.rewards{position:relative;display:flex;align-items:center;gap:9px;padding:8px 12px 8px 18px;color:var(--title);font-size:.92rem;font-weight:600}
+.rewards-best{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px}.rewards-name{white-space:nowrap}.rewards-pics{position:relative;z-index:2;display:flex;gap:10px;cursor:pointer}
+.rewards-pics img{width:28px;height:28px;object-fit:contain}
+.rewards-btns{position:relative;display:flex;gap:8px;margin-left:auto}.rewards-best+.rewards-btns{margin-left:4px;padding-left:14px;border-left:1px solid rgba(67,56,96,.24)}
+.shop-btn,.sim-btn{padding:6px 16px;border-radius:99px;font-size:.86rem;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}.shop-btn{background:var(--plum);color:#fff}
+.sim-btn{position:relative;z-index:2;background:rgba(255,255,255,.7);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum);text-decoration:none}
+.slide-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:13px}.slide-btns .slide-go{margin-top:0}.slide-btns .sim-btn{padding:8px 15px;box-shadow:none}
+.tile-link{position:absolute;inset:0;z-index:1;border-radius:inherit}.tile-link:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}.sim-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.has-shop:hover:not(:has(.sim-btn:hover)) .shop-btn{background:#35417a}.sim-btn:hover{background:var(--plum);color:#fff}}
+/* With a mouse, Shop and Simulator are round icons that widen to show their name. Touch screens have no hover, so they show the names */
+:is(.shop-btn,.sim-btn) svg{display:none;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.shop-btn{position:relative;z-index:2;text-decoration:none}.rewards .shop-btn:hover{color:#fff}
+@media(hover:hover){
+.rewards-btns :is(.shop-btn,.sim-btn){display:flex;align-items:center;height:34px;padding:0 8px}.rewards-btns svg{display:block}@container(max-width:345px){.rewards .rewards-pics{gap:4px}.rewards-best+.rewards-btns{padding-left:9px}.rewards-btns{gap:6px}}
+.rewards-btns .lab{display:grid;grid-template-columns:0fr;opacity:0;transition:grid-template-columns .32s cubic-bezier(.32,.72,0,1),opacity .2s}.rewards-btns .lab>span{min-width:0;overflow:hidden;padding-left:0;transition:padding .32s cubic-bezier(.32,.72,0,1)}
+.rewards-btns :is(.open,.sim-btn:focus-visible) .lab,.tile-link:focus-visible~.rewards .shop-btn .lab{grid-template-columns:1fr;opacity:1}
+.rewards-btns :is(.open,.sim-btn:focus-visible) .lab>span,.tile-link:focus-visible~.rewards .shop-btn .lab>span{padding:0 5px 0 6px}
+.slide.skel .rewards-btns :is(.shop-btn,.sim-btn){width:34px;padding:0}
+}
+@media(hover:hover) and (prefers-reduced-motion:reduce){.rewards-btns :is(.lab,.lab>span){transition:none}}
+/* Two buttons on a narrow tile (a phone, or two events side by side): the label moves above the pictures, so the bar stays one row */
+.has-shop{container-type:inline-size}
+@container(max-width:480px){.dash .rewards:has(.sim-btn)>svg{display:none}.rewards:has(.sim-btn){padding:7px 12px 7px 18px}.rewards:has(.sim-btn) .rewards-best{flex-direction:column;align-items:flex-start;gap:2px}.rewards:has(.sim-btn) .rewards-name{font-size:.72rem;line-height:1.2}.rewards:has(.sim-btn) .rewards-pics img{width:25px;height:25px}}
+@media(max-width:350px){.dash .rewards>svg{display:none}.rewards{gap:7px;padding-left:16px;font-size:.86rem}.rewards-pics{gap:6px}.shop-btn,.sim-btn{padding:6px 11px;font-size:.8rem}.rewards-btns{gap:6px}.rewards:has(.sim-btn){padding:7px 10px 7px 14px}.rewards-best+.rewards-btns{padding-left:10px}}
+.slide.sim{--t1:rgba(255,246,232,.98);--t2:rgba(253,230,196,.86);--t3:rgba(250,206,150,.12);color:var(--title)}
+.slide-text{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:62%}
+.slide-tag{margin-bottom:9px;padding:4px 11px;border-radius:99px;background:#fff;color:var(--accent-i);font-size:.78rem;font-weight:700}
+.slide strong{font-size:1.5rem;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.slide-desc{margin-top:6px;font-size:.88rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slide.sim .slide-desc{color:#604a45}
+.slide-go{display:inline-flex;align-items:center;gap:10px;margin-top:13px;padding:8px 15px;border-radius:99px;color:#fff;font-size:.86rem;font-weight:600;white-space:nowrap;transition:background .2s}
+.slide.event .slide-go{--g1:.4;--g2:.14;--g3:.26}
+.dash .slide-go>svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.slide-art{position:absolute;right:16px;top:50%;translate:0 -50%;width:min(38%,200px);aspect-ratio:1.18}
+.slide-art::before{content:"";position:absolute;left:16%;top:4%;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#fff3e2 58%,#fbdcb6);box-shadow:0 0 0 10px rgba(255,255,255,.2),0 0 0 24px rgba(255,255,255,.13)}
+.slide-art img{position:absolute;object-fit:contain;aspect-ratio:1;height:auto;filter:drop-shadow(0 10px 10px rgba(52,40,80,.28));animation:drift 4.5s ease-in-out infinite alternate}
+.slide-art img:nth-child(1){z-index:1;left:26%;top:15%;width:48%}
+.slide-art img:nth-child(2){left:9%;bottom:0;width:32%;rotate:-10deg;animation-delay:-1.6s}
+.slide-art img:nth-child(3){z-index:2;right:0;bottom:0;width:31%;rotate:8deg;animation-delay:-3s}
+.slide .dice{position:absolute;right:22px;top:50%;translate:0 -50%;width:min(31%,150px)}
+
+/* Poppy petals drifting across the welcome picture */
+.petals i{position:absolute;top:-4%;left:var(--x);width:clamp(7px,1.1vw,13px);aspect-ratio:1.4;border-radius:90% 15% 90% 15%;background:linear-gradient(140deg,#f58a78,#dd4b41);opacity:0;animation:petal var(--t) linear var(--d) infinite}
+.petals i:nth-child(1){--x:8%;--t:13s;--d:0s}.petals i:nth-child(2){--x:26%;--t:16s;--d:-6s}.petals i:nth-child(3){--x:44%;--t:12s;--d:-9s}
+.petals i:nth-child(4){--x:60%;--t:17s;--d:-3s}.petals i:nth-child(5){--x:74%;--t:14s;--d:-11s}.petals i:nth-child(6){--x:-4%;--t:15s;--d:-8s}
+/* The dashboard has five more, a few of them smaller so they look further away */
+.petals i:nth-child(7){--x:17%;--t:18s;--d:-13s;scale:.75}.petals i:nth-child(8){--x:35%;--t:14.5s;--d:-3.5s}.petals i:nth-child(9){--x:52%;--t:19s;--d:-15s;scale:.7}
+.petals i:nth-child(10){--x:67%;--t:13.5s;--d:-6.5s}.petals i:nth-child(11){--x:82%;--t:16.5s;--d:-1.5s;scale:.8}
+.petals{position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:size;pointer-events:none}
+@keyframes petal{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.95}50%{transform:translate(13cqw,52cqh) rotate(260deg)}92%{opacity:.95}100%{opacity:0;transform:translate(20cqw,106cqh) rotate(540deg)}}
+
+/* Events */
+.now h2{margin-bottom:12px!important}
+.now-empty{margin:0;padding:16px 18px;border-radius:22px;background:#fff;color:var(--mute);line-height:1.5;box-shadow:var(--lift)}
+.now-empty a{color:var(--accent-i)}
+.t3.dash .about-text p{margin:10px 0 0;color:#695660;font-size:.9rem;line-height:1.62}
+
+/* Glass on the dashboard. Tiles with a picture or color keep it and get a glass rim laid over their edge; the white cards become clear glass */
+.t3.dash :is(.slide,.pack-card):not(.skel,.skel *)::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),inset 0 0 14px 4px rgba(255,255,255,.42)}
+.t3.dash :is(.slide,.pack-card):not(.skel,.skel *){box-shadow:0 8px 20px rgba(95,80,100,.15),0 1px 4px rgba(95,80,100,.07)}
+.t3.dash .now-empty{background:var(--glass);border:0;box-shadow:var(--glass-edge)}
+
+/* The header picture has the same glass rim: the welcome picture here, the castle on other pages. On phones it is a backdrop with no edges, so no rim */
+@media(min-width:641px){.t3.dash .welcome::after,.t3.story:not(.dash) .page-head::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65),inset 0 0 16px 5px rgba(255,255,255,.45)}}
+
+/* Best pop-up packs */
+.pack-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pack-card{--c1:#e3eafc;--c2:#8ea5e2;--c3:#4a599f;position:relative;box-sizing:border-box;height:100%;min-height:226px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;border-radius:26px;background:radial-gradient(circle at 50% 36%,rgba(255,255,255,.75),transparent 46%),linear-gradient(178deg,var(--c1),var(--c2) 46%,var(--c3) 66%);color:#fff;text-decoration:none;box-shadow:var(--lift);transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s}
+.pack-cards li:nth-child(2) .pack-card{--c1:#fde4dd;--c2:#ee8f80;--c3:#a5352d}
+.pack-cards li:nth-child(3) .pack-card{--c1:#fff1d6;--c2:#e6b765;--c3:#875410}
+.pack-cards li:nth-child(4) .pack-card{--c1:#eaf1df;--c2:#a3b984;--c3:#506a37}
+.pack-card img{position:absolute;left:50%;top:34px;width:96px;height:96px;margin-left:-48px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(52,40,80,.28));transition:transform .28s cubic-bezier(.2,.9,.3,1.3)}
+.pack-card strong{font-size:1.02rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.pack-card>span:last-child{margin-top:3px;font-size:.82rem}
+.worth{position:absolute;z-index:1;top:12px;right:12px;padding:3px 10px;border-radius:99px;background:#f7f5f8;color:#5c5666;font-size:.82rem;font-weight:700}.worth.good{color:#7d4a05;background:linear-gradient(170deg,#fff7e2,#f9e1a8);box-shadow:inset 0 0 0 1px #fffaf0}
+@media(hover:hover){.t3.dash .pack-card:hover{transform:rotate(-2deg) translateY(-4px)}.pack-card:hover img{transform:scale(1.1) rotate(5deg)}.slide:hover .slide-go svg{transform:translateX(3px)}}
+
+/* Shops and page links */
+.dash .shop-row{justify-content:space-between;gap:12px 4px;margin:0}
+.t3.dash .shop-row a{width:92px;color:var(--ink);text-decoration:none}
+.dash .shop-row a span{width:70px;height:70px;border:0;transition:transform .2s}
+.dash .shop-row img{width:44px;height:44px}
+.t3.dash .shop-row b{font-weight:inherit}.shop-row small{display:none}
+@media(hover:hover){.dash .shop-row a:hover span{transform:translateY(-3px)}}
+/* Beside the welcome picture the shops are a list */
+@media(min-width:1181px){
+.dash .shop-row{flex-flow:column;gap:6px}
+.t3.dash .shop-row a{flex-direction:row;gap:14px;width:auto;padding:5px;font-size:.98rem;font-weight:600;text-align:left}
+.dash .shop-row a span{flex:none;width:64px;height:64px}
+.dash .shop-row img{width:40px;height:40px}
+.t3.dash .shop-row b{min-width:0}
+.shop-row small{display:block;margin-top:3px;color:var(--mute);font-size:.84rem;font-weight:400}
+}
+.t3.story .link-list .big-link .tile{color:#fff}
+.t3.story .big-link:nth-child(5n+3) .tile{background:#a87012}.t3.story .big-link:nth-child(5n+5) .tile{background:#b75a22}.t3.story .big-link:nth-child(5n+4) .tile{background:#5f7a43}
+.explore .link-list{margin-top:6px}
+.nav-group{display:flex;flex-direction:column;gap:4px;margin-top:16px}.nav-group p{margin:0;padding:0 13px 3px;color:var(--title);font-size:.84rem;font-weight:700}
+@media(min-width:861px){
+.t3.story main{min-height:calc(100vh - 48px);padding:28px 30px 30px 250px;background:rgba(253,247,243,.84);box-shadow:0 24px 60px rgba(74,60,110,.24),inset 0 0 0 1px rgba(255,255,255,.7);border-radius:34px}
+.t3.dash .page-head{min-height:62px;padding-right:400px}
+/* Side menu: names always showing, sorted into groups */
+.t3.story .side{inset:42px auto 42px max(42px,calc(50% - 782px));box-sizing:border-box;width:196px;padding:22px 14px 14px;align-items:stretch;background:var(--glass);border-radius:30px;box-shadow:var(--glass-edge)}
+.t3.story .brand{padding:0 8px 18px;color:var(--title)}.t3.story .brand small{color:var(--mute)}
+.t3.story .side nav{align-items:stretch;gap:4px;flex:1;min-height:0;margin:0 -6px -6px;padding:0 6px 6px;overflow-y:auto;scrollbar-width:none}
+.t3.story .side nav a{flex:none;padding:10px 13px;border-radius:15px;font-size:.94rem;color:#6b5356}
+.t3.story .side nav a svg{color:inherit}
+.t3.story .side nav a:not([aria-current]):hover{color:var(--title);background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}
+.t3.story .side nav a[aria-current],.t3.story .side nav a[aria-current]:hover{color:#fff;background:var(--plum);box-shadow:0 5px 12px rgba(67,80,143,.26)}
+.t3.story .side nav a.ext{margin-top:auto;font-size:.86rem}.t3.story .side nav a.ext::before{content:none}
+/* Search bar, folding to a round button on scroll */
+.t3.story .floatbar{top:54px;right:max(54px,calc(50% - 770px))}
+.t3.story #search-btn{display:flex;align-items:center;gap:12px;width:290px;padding:0 17px;border-radius:99px;overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.3,1)}
+.t3.story #search-btn svg{flex:none;width:20px;height:20px}
+.t3.story #search-btn::after{content:"Search items, packs, pages";color:var(--mute);font-size:.92rem;white-space:nowrap}
+.t3.story.scrolled #search-btn{width:46px;padding:0 13px}.t3.story.scrolled #search-btn::after{visibility:hidden}
+.t3.story #search-btn[aria-expanded=true]::after{color:#fff}
+.t3.story #search-btn:active{transform:none}
+}
+@media(min-width:861px) and (max-height:700px){.t3.story .brand{padding-bottom:6px}.t3.story .side nav a{padding-block:7px}.nav-group{margin-top:8px}}
+@media(max-width:1180px){
+.board{grid-template-columns:minmax(0,1fr)}
+.board-main,.board-side{display:contents}
+.welcome{order:0}.now{order:1}.top-packs{order:2}.shop-strip{order:3}.explore{order:4}.about-text{order:5}
+}
+@media(max-width:860px){
+.t3.story main{background:none;padding-top:8px}
+/* The menu button floats like search and calendar, and its box is only as wide as the page names */
+.t3.story .side{z-index:29;padding-left:74px;background:none;box-shadow:none}
+.t3.story .menu-btn{position:fixed;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+.t3.story .brand,.t3.story .brand small{color:var(--title)}
+.t3.story .side.open nav{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 54px);left:max(16px,env(safe-area-inset-left));right:auto;width:max-content;max-width:calc(100vw - 32px);background:rgba(251,249,250,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 18px 44px rgba(84,64,104,.26)}
+.t3.story .side.open nav a{padding-right:22px}
+.story::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(253,247,243,.8)}
+.t3.dash .page-head{margin:10px 0 16px}
+.t3.dash .page-head h1{font-size:1.55rem}
+.board{gap:20px}
+}
+@media(max-width:640px){
+/* Phones: the painting stays put behind the buttons and the page is a sheet that slides up over it */
+.t3.story{--peek:min(37vw,210px)}.t3.dash{--peek:51.5vw}
+.t3.dash .board .welcome,.peek{position:fixed;inset:0 0 auto;z-index:-1;border-radius:0;box-shadow:none}
+/* The castle side of the title picture, its base tucked just behind the top of the sheet */
+.peek{aspect-ratio:1200/756;background:#93a5e2 url(images/header-wide.webp) -84vw calc(var(--peek) + 28px - 64vw)/192vw auto no-repeat}
+.welcome img{max-height:none}
+.story::after{display:none}
+.t3.story .brand{display:none}
+/* Smaller buttons in the corners, clear of the title */
+.t3.story .side{min-height:46px;padding:8px 8px 0}
+.t3.story .floatbar{top:max(8px,env(safe-area-inset-top));right:8px;gap:6px}
+.t3.story :is(.menu-btn,.floatbar .bell){width:38px;height:38px}
+.t3.story .menu-btn{top:max(8px,env(safe-area-inset-top));left:8px}
+.t3.story .side.open nav{top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:8px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 70px)}
+.t3.story .floatbar .evpop{top:46px;box-sizing:border-box;width:calc(100vw - 16px);max-width:none}
+/* Search takes over the top row, dims the page, and keeps its results above the keyboard (--seen is the visible height, set in app.js) */
+.t3.story .floatbar .searchpop:not([hidden]){top:0;display:flex;flex-direction:column;max-height:calc(var(--seen,100dvh) - 16px);padding:8px 6px 8px 8px;overflow:hidden;border-radius:26px}
+.t3.story .searchpop .evpop-head{flex:none;gap:2px;margin:0}
+.t3.story .searchpop input{flex:1;min-width:0;height:44px;box-sizing:border-box;margin:0;padding:0 14px 0 42px;border-radius:99px;background:var(--head) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23715d66' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.8-3.8'/%3E%3C/svg%3E") 14px center/19px no-repeat}
+.t3.story .searchpop input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:none}
+.t3.story .searchpop .evpop-x{width:44px;height:44px;color:var(--title)}
+.t3.story .searchpop .evpop-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 0}
+.t3.story .floatbar:has(#search-btn[aria-expanded=true]) .badge{visibility:hidden}
+.t3.story .floatbar:has(#search-btn[aria-expanded=true])::before{content:"";position:fixed;inset:0;background:rgba(67,48,58,.42)}
+.t3.story main{position:relative;margin-top:calc(var(--peek) - 46px);min-height:calc(100vh - var(--peek));box-sizing:border-box;padding-top:26px;background:#fdf7f3;border-radius:32px 32px 0 0;box-shadow:0 -10px 30px rgba(84,64,104,.22)}
+.t3.story main::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#e3d2ca}
+.t3.dash .page-head{margin:0 0 18px}
+.slide{border-radius:24px}
+.slide{min-height:196px;padding:18px 20px}
+.slide strong{font-size:1.4rem}
+.pack-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pack-card{min-height:200px;padding:14px;border-radius:22px}.pack-card img{top:32px;width:80px;height:80px;margin-left:-40px}
+.dash .shop-row{justify-content:flex-start;margin-inline:-16px}
+.t3.dash .shop-row a{width:84px}.dash .shop-row a span{width:64px;height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+.petals{display:none}.slide-art img{animation:none}
+.pack-card,.pack-card img,.dash svg,.dash .shop-row a span,.t3.dash #search-btn{transition:none!important}
+.pack-card:hover,.pack-card:hover img,.dash .shop-row a:hover span{transform:none}
+}
+@media(max-width:350px){
+.t3.story .floatbar{right:6px;gap:5px}.t3.story .menu-btn{left:6px}.t3.story :is(.menu-btn,.floatbar .bell){width:36px;height:36px}.t3.story .floatbar .evpop{width:calc(100vw - 12px)}
+.slide{padding:16px}.slide strong{font-size:1.25rem}.slide-desc{-webkit-line-clamp:4}
+.pack-card{min-height:214px}.pack-card img{top:36px;width:68px;height:68px;margin-left:-34px}.pack-card strong{font-size:.95rem}
+}
+
+/* ---- Every page but the dashboard ---- */
+.peek,.site-name{display:none}
+.t3.story:not(.dash) .page-head{position:relative;isolation:isolate;overflow:visible;box-sizing:border-box;min-height:calc(clamp(208px,16.7vw,270px) + var(--more,0px));display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;margin:8px 0 24px;padding:clamp(24px,2.4vw,42px) 34px 24px;border-radius:28px;color:var(--title);box-shadow:0 12px 30px rgba(84,64,104,.18);
+  /* The mountains and castle sit along the bottom, so the title goes in the open sky above them */
+  background:url(images/header-wide.webp) 50% 100%/cover}
+.story .page-head>.petals{z-index:-1}
+/* More lines of text get more sky */
+.t3.story .page-head:has(.eyebrow a){--more:34px}
+@media(max-width:860px){.t3.story .page-head{--more:18px}.t3.story .page-head:has(.eyebrow a){--more:52px}}
+.t3.story:not(.dash) .page-head h1{margin:0;color:var(--title);font-size:1.95rem;line-height:1.15;text-shadow:none}
+.t3.story:not(.dash) .page-head .sub{max-width:76ch;margin:6px 0 0;color:var(--ink);font-weight:500;text-shadow:none}
+.t3.story:not(.dash) .page-head .eyebrow{display:none;margin:0 0 6px;color:var(--ink);text-shadow:none}
+.t3.story:not(.dash) .page-head .eyebrow:has(a){display:block}
+.t3.story:not(.dash) .page-head .eyebrow a{color:var(--title)}
+.t3.story:not(.dash) .page-head .topbar{position:static;height:auto;margin:0 0 6px}
+.t3.story .page-head .kd-chip{padding:0;background:none;text-shadow:none}
+.t3.story:not(.dash) .page-head .kd-chip{color:var(--title)}
+@media(min-width:861px){
+.t3.story:not(.dash) .page-head{margin:64px 0 26px}
+.t3.story:not(.dash) .page-head .topbar{position:absolute;left:4px;top:-45px;margin:0;display:block}
+.t3.story:not(.dash) .page-head .kd-chip{color:var(--mute)}
+}
+@media(min-width:641px) and (max-width:1100px){.t3.story:not(.dash) .page-head :is(h1,.sub){max-width:56%}}
+
+/* An opened event pack on a phone: each option is stacked (name, what is inside, then price, worth and ratio), so nothing runs off the side */
+@media(max-width:640px){
+.t3.story table.rt .opts thead{display:none}.t3.story table.rt .opts,.t3.story table.rt .opts tbody{display:block;width:100%}
+.t3.story table.rt .opts tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;padding:10px 0;border:0}.t3.story table.rt .opts tr+tr:not(.lvl+tr){border-top:1px solid var(--glass-line)}
+.t3.story table.rt .opts td{display:block;width:auto;padding:0;border:0}.t3.story table.rt .opts td::before{content:none}.t3.story table.rt .opts td:is(:first-child,:nth-child(2)){flex:1 0 100%}
+.t3.story table.rt .opts tr.best td:first-child{padding-left:10px}.t3.story .opts .cts{display:flex;flex-wrap:wrap;gap:6px}.t3.story .opts .ct{white-space:normal}
+}
+
+/* Lists, bars and buttons */
+@media(max-width:640px){.t3.story table.rt th button{background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}.t3.story table.rt th button.on,.t3.story table.rt th button.on *{color:#fff}.t3.story table.rt th button.on{background:var(--plum);box-shadow:none}}
+.t3.story .chev:not(.qmark){color:var(--plum);background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}.t3.story .chev.qmark{color:var(--accent-i)}
+.t3.story .breakdown{background:var(--glass-in);box-shadow:var(--glass-in-edge)}.t3.story .ct{border-color:var(--glass-line);background:var(--glass-btn)}
+.t3.story .chev.qmark[aria-expanded=true]{color:#fff}
+.t3.story .seg button[aria-pressed=true]{background:var(--plum)}
+/* The pill that slides between choices (app.js); while it moves, the chosen button has no color of its own */
+.seg{position:relative}.seg button{position:relative;z-index:1}.seg .thumb{position:absolute;left:0;top:0;border-radius:99px;background:var(--plum);pointer-events:none}
+.t3.story .seg.sliding button[aria-pressed=true]{background:none}
+.t3.story .btn:not(.ghost){color:#fff;background:var(--plum);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 1px 1.5px 1px rgba(255,255,255,.55),0 8px 18px rgba(67,80,143,.28)}
+.t3.story .btn:not(.ghost):hover{filter:brightness(1.12)}
+.t3.story .chip[aria-current]{color:#fff;background:var(--plum) border-box;border-color:transparent}
+.t3.story .chip[aria-current] .dim{color:inherit}
+.t3.story .side nav a[aria-current] svg{color:#fff}
+.t3.story .side nav a[aria-current]{color:#fff;background:var(--plum);box-shadow:0 5px 12px rgba(67,80,143,.26)}
+.story .score .bar i{background:linear-gradient(90deg,#f3a896,#c93f34)}
+.t3.story .meter{background:linear-gradient(90deg,#f0c56b,#c93f34)}
+.story .place.p2{background:#f6b9ab;color:var(--title)}.story .place.p3{background:#c9d3f4;color:var(--title)}
+.t3.story tr.top .rank{background:linear-gradient(90deg,#c93f34,#e2704e);box-shadow:none}
+.t3.story tbody tr.top:nth-child(2) .rank{background:#f6b9ab;color:var(--title)}.t3.story tbody tr.top:nth-child(3) .rank{background:#c9d3f4;color:var(--title)}
+.t3.story .shop-row a[aria-current] span{border-color:var(--plum)}
+.story .pick,.story .price{background:linear-gradient(165deg,#fff 40%,#fdf0e8)}
+.story :is(.pick,.price)[aria-pressed=true]{background:linear-gradient(150deg,#fde4dd,#f9c9a8)}
+
+/* Pack tiles, size and layout (the glass look is further down): items on a circle, value on a small button. The value is grey, gold from 1.50x (Good), and twinkles from 2.00x (Great) */
+.story .item-tiles{grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:24px}
+.story .item-tile{align-items:center;padding:22px 17px 18px;border-radius:30px;text-align:center;background:#f5ece5;box-shadow:inset 6px 6px 12px rgba(150,112,92,.18),inset -4px -4px 8px rgba(255,255,255,.8)}
+.story .item-tile:hover{transform:none}
+.story .item-tile .name::after{border-radius:30px}
+.story .item-tile .pic{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:128px;height:128px;margin-bottom:12px;border-radius:50%;background:linear-gradient(135deg,#eee3da,#f5ece5 38%,#f9f2ec);box-shadow:inset 2px 2px 5px rgba(150,112,92,.14),inset -2px -2px 5px rgba(255,255,255,.37)}
+.story .item-tile .pic::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:50%;background:linear-gradient(140deg,#fcf7f3 15%,#f8efe8 55%,#f6e6dc);box-shadow:-3px -3px 7px rgba(255,255,255,.51),5px 6px 12px rgba(150,112,92,.18),2px 2px 4px rgba(150,112,92,.08);transition:box-shadow .2s}
+.story .item-tile .pic img{width:58px;height:58px;filter:drop-shadow(0 4px 3px rgba(120,60,45,.28))}
+.story .item-tile .n2 img{width:46px;height:46px}.story .item-tile .n2 img+img{margin-left:-6px}
+.story .item-tile .n3 img{position:relative;top:4px;width:41px;height:41px}.story .item-tile .n3 img+img{margin-left:-11px}
+.story .item-tile .name{font-size:1rem;line-height:1.2}
+.story .item-tile .src{margin:3px 0 12px;color:var(--mute);font-size:.8rem}
+.story .pack-tile .foot{gap:8px 4px;width:100%;padding:0 2px}
+.story .pack-tile .foot strong{font-size:.94rem;letter-spacing:-.01em;white-space:nowrap}
+.story .pack-tile .ratio{position:relative;margin-left:auto;padding:6px 12px;border-radius:12px;background:linear-gradient(125deg,#fcf7f3 20%,#f7eee7 60%,#f2e2d8);color:#6a6470;font-size:.81rem;line-height:1.2;box-shadow:-3px -3px 7px rgba(255,255,255,.58),4px 4px 9px rgba(150,112,92,.21),1px 1px 2px rgba(150,112,92,.1)}
+.story .pack-tile .ratio.good{color:#8a5206;background:linear-gradient(125deg,#fdf8ef 15%,#faeed6 60%,#f5dfb4)}
+.story .twinkle{position:absolute;right:-3px;top:-5px;width:11px;height:11px;fill:#f5b52e;stroke:#fff;stroke-width:1.2;paint-order:stroke;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.45);opacity:.35}50%{transform:scale(1.15) rotate(25deg);opacity:1}}
+@media(hover:hover){.story .item-tile:hover{box-shadow:inset 6px 6px 12px rgba(150,112,92,.18),inset -4px -4px 8px rgba(255,255,255,.8)}.story .item-tile:hover .pic::before{box-shadow:-4px -4px 9px rgba(255,255,255,.7),7px 9px 16px rgba(150,112,92,.28),2px 2px 4px rgba(150,112,92,.1)}}
+@media(max-width:640px){
+.story .item-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 15px}
+/* A slightly deeper cream sheet, so the white edges of the pack and masterlist tiles show */
+.t3.story main:has(.item-tiles,.soft-rows,.item-head,.event-tiles,.builder){background:#f7efe9}
+.story .item-tile{padding:19px 14px 16px;border-radius:26px}.story .item-tile .name::after{border-radius:26px}
+.story .item-tile .pic{width:110px;height:110px}.story .item-tile .pic::before{inset:7px}
+.story .item-tile .pic img{width:50px;height:50px}.story .item-tile .n2 img{width:41px;height:41px}.story .item-tile .n3 img{width:36px;height:36px}
+.story .item-tile .name{font-size:.94rem}
+}
+@media(max-width:350px){.story .item-tiles{gap:14px 11px}.story .item-tile{padding:16px 10px 14px}.story .pack-tile .ratio{padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){.story .twinkle{animation:none}}
+/* Pack tiles are clear glass, with a glowing circle behind each item */
+.story .pack-tile{background:var(--glass);box-shadow:var(--glass-edge);transition:box-shadow .2s}
+.story .pack-tile .pic{width:108px;height:108px;margin-bottom:14px;background:rgba(255,255,255,.4);box-shadow:none}.story .pack-tile .pic::before{content:none}
+.story .pack-tile .ratio{border-radius:99px;color:#5c5666;background:linear-gradient(170deg,rgba(255,255,255,.8),rgba(255,255,255,.35));box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset 0 0 5px 1px rgba(255,255,255,.6),1px 3px 9px rgba(95,80,100,.13)}.story .pack-tile .ratio.good{color:#7d4a05;background:linear-gradient(170deg,#fff7e2,#f9e1a8);box-shadow:inset 0 0 0 1px #fffaf0,1px 3px 9px rgba(140,100,40,.15)}
+@media(hover:hover){.story .pack-tile:hover{box-shadow:inset 0 0 0 1px #fff,inset 0 0 10px 3px rgba(255,255,255,.75),-3px -3px 10px rgba(255,255,255,.6),3px 12px 26px rgba(95,80,100,.18),0 1px 4px rgba(95,80,100,.07)}}
+@media(max-width:640px){.story .pack-tile .pic{width:94px;height:94px;margin-bottom:12px}}
+/* The pack pop-up: everything is raised or pressed into plain cream like the tiles. What you chose looks pushed in */
+.t3.story .pack-sheet{background:linear-gradient(155deg,rgba(255,255,255,.93),rgba(246,242,245,.84) 50%,rgba(253,251,252,.9));-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 24px 60px rgba(60,45,80,.24)}
+/* The pop-up grows in softly and eases back out; on phones it slides up from the bottom. It stays drawn until the way out has finished. Older browsers just open and close it */
+@media(prefers-reduced-motion:no-preference){
+.pack-sheet{--away:translateY(16px) scale(.95);opacity:0;transform:var(--away);transition:opacity .2s ease-in,transform .2s ease-in,overlay .2s allow-discrete,display .2s allow-discrete}
+.pack-sheet[open]{opacity:1;transform:none;transition-duration:.34s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
+.pack-sheet:not([open]){pointer-events:none}
+.pack-sheet::backdrop{opacity:0;transition:opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}
+.pack-sheet[open]::backdrop{opacity:1;transition-duration:.3s}
+@starting-style{.pack-sheet[open]{opacity:0;transform:var(--away)}.pack-sheet[open]::backdrop{opacity:0}}
+@media(max-width:640px){.pack-sheet{--away:translateY(100%);opacity:1;transition-duration:.26s}.pack-sheet[open]{transition-duration:.42s}.pack-sheet::backdrop{transition-duration:.26s}@starting-style{.pack-sheet[open]{opacity:1}}}
+}
+.t3 .pack-sheet .moon{width:124px;height:124px;margin:18px 30px 0 0}
+.pack-sheet .moon img{width:76px;height:76px}
+.pack-sheet .pack-hero .rota-now{margin-top:6px;color:var(--mute);font-size:.88rem;line-height:1.35;text-wrap:balance}.pack-sheet .pack-hero .rota-now.on{color:var(--green-i)}
+.t3 .pack-sheet .evpop-x{top:16px;right:16px;color:var(--accent);background:var(--glass-btn);box-shadow:var(--glass-btn-edge);transition:color .15s,background .15s}
+.pack-sheet .evpop-x svg{stroke-width:2.6}
+.t3 .pack-sheet .evpop-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.t3 .pack-sheet .evpop-x:hover{color:#fff;background:var(--plum)}}
+.pack-sheet .pack-body{padding-top:26px;background:none}
+@media(max-width:640px){.pack-sheet .pack-hero{gap:16px;padding:28px 30px 0 22px}.t3 .pack-sheet .moon{width:114px;height:114px;margin:28px 20px 0 0}.pack-sheet .moon img{width:70px;height:70px}}
+@media(max-width:350px){.t3 .pack-sheet .moon{width:104px;height:104px;margin:32px 6px 0 0}.pack-sheet .moon img{width:58px;height:58px}.pack-sheet .pack-hero{gap:12px;padding:24px 20px 0 16px}}
+.story .pack-sheet :is(.pick,.price){background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 0 8px 2px rgba(255,255,255,.6),0 4px 13px rgba(95,80,100,.13),0 1px 3px rgba(95,80,100,.07);transition:box-shadow .15s,background .15s}
+.pack-sheet .pick{border-radius:20px}
+.story .pack-sheet :is(.pick,.price)[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:0 5px 13px rgba(67,80,143,.26)}
+.story .pack-sheet :is(.pick,.price)[aria-pressed=true] span{color:#e3e6f7}
+.pack-sheet .pick span,.pack-sheet .price span{color:var(--mute)}
+.pack-sheet .picks,.pack-sheet .prices{gap:14px}
+.pack-sheet .inside li{gap:14px;padding:6px 0;border:0}
+.pack-sheet .inside .item-img{box-sizing:border-box;flex:none;width:50px;height:50px;padding:8px;border-radius:15px;background:var(--glass-btn);object-fit:contain;box-shadow:var(--glass-btn-edge)}
+@media(max-width:640px){.pack-sheet .picks{gap:11px}.pack-sheet .pick{padding-inline:3px}.pack-sheet .pick strong{font-size:.82rem}}
+@media(max-width:350px){.pack-sheet .pack-body{padding-inline:16px}.pack-sheet .picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pack-sheet .tally{margin:18px 0 20px;padding:16px 18px;border-radius:20px;background:var(--glass-in);box-shadow:var(--glass-in-edge)}
+.pack-sheet .tally span:not(.pill){color:var(--mute)}
+.t3.story .pack-sheet .pack-body .btn{border-radius:20px;box-shadow:0 6px 16px rgba(67,80,143,.24);transition:box-shadow .2s,filter .2s}
+@media(hover:hover){.t3.story .pack-sheet .pack-body .btn:hover{filter:brightness(1.12);box-shadow:0 9px 20px rgba(67,80,143,.32)}}
+/* Masterlist: soft raised rows, the item in a pressed-in square. Only the base pack, the arrow and a chest's "?" can be clicked */
+.soft-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:24px 26px}
+.soft-rows .none{grid-column:1/-1;padding:20px 4px}
+.soft-row{display:flex;align-items:center;gap:14px;min-width:0;padding:13px 14px;border-radius:24px;background:var(--glass);box-shadow:var(--glass-edge)}
+.soft-row .well{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.4)}
+.soft-row .well img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(90,60,50,.22))}
+.soft-row .text{flex:1;min-width:0}
+.soft-row .name{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.soft-row .src{display:block;width:fit-content;max-width:100%;margin-top:3px;padding-bottom:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mute);font-size:.8rem;line-height:1.35}
+.soft-row a.src{text-decoration:underline;text-decoration-color:#d6c1b6;text-underline-offset:3px}
+.soft-row a.src:hover{color:var(--plum)}
+.soft-row a.src:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+.soft-row strong{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.soft-row .acts{flex:none;display:grid;gap:8px}
+.soft-btn{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--title);font-size:.88rem;font-weight:700;background:var(--glass-btn);box-shadow:var(--glass-btn-edge);transition:color .15s,box-shadow .15s}
+.soft-btn.ask{color:var(--accent-i)}
+/* A bigger area to tap than what you see */
+.soft-btn::after{content:"";position:absolute;inset:-4px -10px}.soft-btn:only-child::after{inset:-9px -10px}
+.soft-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.soft-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.soft-btn:hover{color:#fff;background:var(--plum)}}
+.soft-btn:active{box-shadow:inset 0 1px 4px rgba(60,50,80,.28)}
+@media(max-width:640px){
+.soft-rows{gap:17px}
+.soft-row{gap:12px;padding:11px 12px}
+.soft-row .well{width:58px;height:58px}.soft-row .well img{width:40px;height:40px}
+.soft-row :is(.name,strong){font-size:.95rem}
+}
+@media(max-width:350px){.soft-row{gap:9px;padding:10px}.soft-row .well{width:50px;height:50px}.soft-row .well img{width:36px;height:36px}.soft-row :is(.name,strong){font-size:.88rem}}
+
+/* Placeholder tiles while a page loads: the real tiles with soft bars where the words and pictures go. They wait a moment, so a fast load does not flicker */
+.skel{pointer-events:none;animation:skel-in .25s .12s both}
+@keyframes skel-in{from{opacity:0}}
+.skel-note,.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Bars are cool gray and thinner than a line of words, on the same clear glass as the real tiles. Each still takes up a full line, so nothing moves later */
+.skel{--sk:rgba(95,80,115,.13)}
+.sk{background:var(--sk);color:transparent;user-select:none;animation:skel-pulse 1.6s ease-in-out infinite}
+@keyframes skel-pulse{50%{opacity:.45}}
+i.sk{display:block;flex:none}
+b.sk{display:inline-block;box-sizing:border-box;max-width:100%;height:.72em;overflow:hidden;border-radius:99px;font-weight:inherit;white-space:nowrap;vertical-align:baseline}
+/* Circles for pictures: glass with a soft neutral glow, like the real ones before they have a color */
+.t3.story .skel .sk-disc{border:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.7),rgba(190,184,212,.3) 80%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 0 9px 2px rgba(255,255,255,.5),0 6px 18px rgba(150,140,180,.17);animation:skel-pulse 1.6s ease-in-out infinite}.t3.story .skel .sk-disc::before{content:none}
+.skel .shop-row a>.sk,#quick .sk{margin:.2em 0 1.48em}@media(max-width:640px){#quick .sk,#found .skel .shop-row a>.sk{margin-bottom:2.7em}}@media(max-width:1100px){#shop-strip .skel .shop-row b:not(.sk){padding-bottom:1.2em}}
+.t3 .bell .badge[hidden]{display:none}
+.skel .what>*{align-self:flex-start}
+.skel i.place{border-radius:50%}.skel i.item-img{border-radius:12px}
+.t3.story .skel :is(button,input):disabled{opacity:1;cursor:default}.t3.story .skel .blank{color:transparent}
+.skel .seg.blank{height:41px}@media(min-width:641px){.skel .seg.blank{width:278px}}
+.story .skel .item-tile .name.tall{min-height:2.4em}
+.skel .ratio .sk,.skel .when .sk,.skel .worth .sk{background:none;animation:none}.skel .worth{background:var(--glass-btn);box-shadow:var(--glass-btn-edge)}
+.t3.story .skel .soft-btn{pointer-events:none}
+.t3.story .slide.skel,.skel .pack-card{--sky:none;background:var(--glass);box-shadow:var(--glass-edge)}
+.t3.story .skel .sk{color:transparent;text-shadow:none}.slide.skel .market{background:none}.slide.skel .market::after{content:none}.slide.skel .ends{background:var(--glass-btn);box-shadow:var(--glass-btn-edge);-webkit-backdrop-filter:none;backdrop-filter:none}.slide.skel .ends .sk{background:none}
+.slide.skel :is(.shop-btn,.sim-btn){background:var(--sk);box-shadow:none}.slide.skel :is(.shop-btn,.sim-btn) .lab{visibility:hidden}@container now (max-width:675px){.t3.story .banners .slide.skel:last-child{min-height:104px}.slide.skel:last-child :is(.rewards,.ends){display:none}.slide.skel:last-child .market{min-height:0}}.slide.skel .rewards-pics .sk{width:28px;height:28px;border-radius:9px}@container(max-width:480px){.slide.skel .rewards-pics .sk{width:25px;height:25px}}.slide.skel .rewards-btns{border-color:var(--glass-line)}
+.skel .pack-card{color:inherit}.skel .pack-card .sk-disc{position:absolute;left:50%;top:38px;width:88px;height:88px;margin-left:-44px}
+.skel .build-row .well .sk{width:38px;height:38px;border-radius:12px}.skel .sum-line.two{min-height:3em}
+#quick .skel{width:100%}#quick .skel>div{display:flex;flex-wrap:wrap;gap:8px 18px}
+@media(max-width:640px){#quick .skel>div{flex-wrap:nowrap;gap:4px}}
+@media(min-width:1221px){#quick .skel>div{flex-wrap:nowrap;justify-content:space-between;gap:4px}}
+@media(prefers-reduced-motion:reduce){.skel,.sk,.t3.story .skel .sk-disc{animation:none}}
+
+/* Pack builder. Computers: search on the left, your pack on the right. Smaller screens: one above the other */
+.add-items h2,.build-head h2{margin:0;color:var(--title)}
+.big-search{position:relative;display:block;margin:12px 0 20px}
+.big-search svg{position:absolute;left:22px;top:50%;width:21px;height:21px;translate:0 -50%;fill:none;stroke:var(--title);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.t3.story .big-search input{box-sizing:border-box;width:100%;height:60px;padding:0 22px 0 56px;border:0;border-radius:99px;background:var(--glass);color:var(--ink);font-size:1.08rem;box-shadow:var(--glass-edge)}
+.t3.story .big-search input:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+#found{margin-bottom:26px}#found li{display:grid}
+/* Tall tiles: picture on top, then the name, then what you can do with it */
+#found .soft-rows{gap:18px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.add-row.soft-row{flex-direction:column;gap:12px;padding:20px 14px 16px;border-radius:26px;text-align:center}
+.add-row .well{width:84px;height:84px;border-radius:50%}.add-row .well img{width:50px;height:50px}
+.add-row .text{flex:1;width:100%}.add-row .src{margin-inline:auto}.add-row .name{text-wrap:balance}
+.quick-add{margin:0 0 12px;color:var(--mute);font-size:.92rem;font-weight:600;line-height:1.3}@media(max-width:1120px){.quick-add{margin-bottom:4px}}
+/* Suggested items: one glowing circle close around the picture */
+#found .shop-row a span{width:62px;height:62px;border:0}#found .shop-row a span::before{content:none}#found .shop-row img{width:44px;height:44px}
+@media(hover:hover){.t3.story #found .shop-row a:hover span{box-shadow:inset 0 0 0 1px #fff,inset 0 0 9px 2px rgba(255,255,255,.5),0 8px 24px hsl(var(--h) var(--s) 68%/.6)}}
+@media(max-width:1120px){#found .shop-row{padding-block:6px 10px}}
+#found .shop-row{flex-wrap:nowrap}#found .shop-row a{text-decoration:none}@media(min-width:641px) and (max-width:860px){#found .shop-row{overflow-x:auto;scrollbar-width:none}}@media(min-width:861px) and (max-width:1120px){#found .shop-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;gap:10px 4px}}
+.empty-pack{padding:16px 0;color:var(--mute)}
+.none-found{margin:0;padding:22px;border-radius:24px;color:var(--mute);line-height:1.5;background:var(--glass-in);box-shadow:var(--glass-in-edge)}
+.add-row{all:unset;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;transition:box-shadow .2s}
+.add-row:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.plus{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;background:var(--plum);transition:background .15s}.plus.on{color:var(--plum);background:#e4e6f4}
+.plus svg,.drop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.add-row.soft-row:active{box-shadow:inset 0 0 0 1px #fff,0 2px 6px rgba(95,80,100,.12)}
+@media(hover:hover){.add-row:hover .plus:not(.on){background:#35417a}}
+.pack-build{display:grid;gap:22px;margin-bottom:24px}
+.build-head{margin-bottom:16px}.build-head p{margin:3px 0 0;color:var(--mute);font-size:.92rem}
+.text-btn{all:unset;display:block;width:fit-content;margin:10px 18px 0 auto;padding:6px 2px;color:var(--accent-i);font-size:.92rem;font-weight:600;cursor:pointer}.text-btn[hidden]{display:none}.text-btn:hover{text-decoration:underline;text-underline-offset:3px}.text-btn:focus-visible{outline:2px solid var(--plum);outline-offset:2px;border-radius:6px}
+/* Your pack is one panel with a line per item. A narrow panel puts the quantity and worth under the name */
+.pack-list{container-type:inline-size;list-style:none;margin:0;padding:6px 20px;border-radius:28px;background:var(--glass);box-shadow:var(--glass-edge)}
+.build-row{display:grid;grid-template-columns:auto minmax(0,1fr) 96px minmax(62px,auto) auto;align-items:center;gap:4px 14px;padding:11px 0}.build-row+.build-row,.skel .build-row+.build-row{border-top:1px solid var(--glass-line)}
+.build-row .well{display:grid;place-items:center;width:46px;height:46px}.build-row .well img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(90,60,50,.22))}
+.build-row .name{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.build-row .src{display:block;margin-top:2px;color:var(--mute);font-size:.8rem}
+.build-row .qty span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container(max-width:400px){.build-row{grid-template-columns:auto minmax(0,1fr) auto}.build-row .qty{grid-area:2/2;width:104px;margin-top:4px}.build-row strong{grid-area:2/3}.build-row .drop{grid-area:1/3;justify-self:end}.build-row .well{grid-row:1/3}}
+.t3.story :is(.build-row .qty,.price-box) input{box-sizing:border-box;border:0;background:var(--glass-in);color:var(--ink);font-weight:600;box-shadow:var(--glass-in-edge);-moz-appearance:textfield;appearance:textfield}
+:is(.build-row,.price-box) input::-webkit-inner-spin-button{appearance:none;margin:0}
+.t3.story .build-row .qty input{width:100%;height:40px;padding:0 10px;border-radius:14px;font-size:1rem;text-align:center}
+.t3.story :is(.build-row .qty,.price-box) input:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
+.build-row strong{text-align:right;font-variant-numeric:tabular-nums}.t3 .drop{color:var(--accent)}@media(hover:hover){.t3 .drop:hover{color:#fff}}.t3 .drop svg{width:13px;height:13px}
+.build-row.fresh{animation:drop-in .28s ease-out}@keyframes drop-in{from{opacity:0;transform:translateY(-8px)}}
+.pack-sum{padding:22px 24px;border-radius:28px;background:var(--glass);box-shadow:var(--glass-edge)}
+.pack-sum>label{display:block;color:var(--title);font-weight:600}
+.price-box{position:relative;display:block;margin:9px 0 18px}.price-box>span{position:absolute;left:18px;top:50%;translate:0 -50%;color:var(--mute);font-size:1.4rem;font-weight:600}
+.t3.story .price-box input{width:100%;height:58px;padding:0 18px 0 40px;border-radius:18px;font-size:1.5rem}
+.sum-line{margin:0;line-height:1.5}.score-line{display:flex;align-items:center;gap:10px;margin:0 0 6px}.score-line strong{color:var(--title);font-size:1.5rem;line-height:1.1}
+.pack-sum dl{margin:16px 0 0}.pack-sum dl>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--glass-line)}.pack-sum dt{color:var(--mute)}.pack-sum dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+@media(min-width:1121px){
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 34px;align-items:start}
+#found .shop-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 4px;margin:0}.t3 #found .shop-row a{width:auto}
+/* The price comes before the items, so it stays in reach however long the pack gets */
+.pack-build>section{display:contents}.text-btn{margin-top:-12px}.build-head{order:-2;margin:0}.pack-sum{order:-1;display:grid;grid-template-columns:170px minmax(0,1fr);gap:9px 22px;padding:18px 22px}.pack-sum>label{grid-column:1/-1}.pack-sum .price-box{margin:0;align-self:start}
+}
+@media(max-width:640px){
+.t3.story .big-search input{height:54px;font-size:1rem}.big-search{margin-bottom:16px}
+#found .soft-rows{gap:15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.build-row.fresh{animation:none}}
+
+/* Seasonal and Recurring events: each event sails in a paper boat. Navy sea and awake: on now. Gray sea and asleep: not on */
+.event-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 24px}
+.event-tile{--sea:#bab7bd;--sun:#e7e4e5;--crest:#d9d6da;display:flex;flex-direction:column;align-items:center;padding:18px 16px 20px;border-radius:30px;text-align:center;text-decoration:none;color:var(--ink);background:var(--glass);box-shadow:var(--glass-edge);transition:box-shadow .2s}
+.event-tile.active{--sea:var(--plum);--sun:#ffeec6;--crest:#8d9ad2}
+.event-tile svg{width:100%;max-width:210px;margin-bottom:12px;overflow:visible}
+.boat .sun{fill:var(--sun)}.boat .sea{fill:var(--sea)}.boat .crest{fill:none;stroke:var(--crest);stroke-width:2.5;stroke-linecap:round}
+.boat .hull{fill:#fff;filter:drop-shadow(0 3px 4px rgba(150,112,92,.28))}.boat .fold{fill:#fbefe6}.boat image{filter:drop-shadow(0 4px 3px rgba(110,60,50,.28))}
+.boat .face{fill:none;stroke:#7a5560;stroke-width:2.4;stroke-linecap:round}.boat .eye{fill:#7a5560;stroke:none}.boat .blush{fill:#f7a9a0;opacity:.75}
+.event-tile:not(.active) .fold{fill:#f4f0ef}.event-tile:not(.active) .blush{opacity:.5}.event-tile:not(.active) .twinkle1{fill:#cfcbd0}
+.boat .twinkle1{fill:#f5c15a}.boat .cloud{fill:#fff}
+.boat .afloat{transform-origin:100px 130px;transition:transform .5s cubic-bezier(.3,.8,.4,1)}
+.event-tile.active .afloat{animation:bob 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(1px) rotate(-2.2deg)}50%{transform:translateY(-4px) rotate(2.2deg)}}
+.event-tile strong{color:var(--title);font-size:1.1rem;font-weight:600;line-height:1.2}
+.event-tile .holds{margin:4px 0 12px;color:var(--mute);font-size:.86rem}
+.event-tile .when{margin-top:auto;padding:6px 14px;border-radius:99px;background:var(--glass-btn);color:#5c5666;font-size:.8rem;font-weight:600;box-shadow:var(--glass-btn-edge)}
+.event-tile.active .when{background:var(--plum);color:#fff;box-shadow:0 4px 9px rgba(67,80,143,.3)}
+.event-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(hover:hover){.event-tile:hover{box-shadow:var(--glass-edge),0 12px 26px rgba(95,80,100,.16)}.event-tile:not(.active):hover .afloat{transform:translateY(-4px) rotate(2deg)}}
+@media(max-width:640px){.event-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 15px}.event-tile{padding:14px 9px 16px;border-radius:26px}.event-tile svg{margin-bottom:9px}.event-tile strong{font-size:1rem}.event-tile .holds{margin-bottom:10px;font-size:.8rem}.event-tile .when{padding:6px 11px;font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.event-tile.active .afloat{animation:none}.event-tile:hover .afloat{transform:none!important}.boat .afloat{transition:none}}
+
+/* Item finder: quick picks and the chosen item, each on a glowing circle */
+#quick a [data-glow]{border:0}.t3.story #quick a[aria-current] [data-glow]{box-shadow:0 0 0 3px var(--plum),0 6px 18px hsl(var(--h) var(--s) 74%/.4)}
+@media(min-width:1221px){#quick:not(:has(.skel)){flex-wrap:nowrap;justify-content:space-between;gap:4px}.t3.story #quick a{flex:0 1 98px;min-width:0}}
+@media(min-width:861px) and (max-width:1100px){.t3.story table.rt.has-hero :is(th,td){padding-inline:6px;font-size:.84rem}.t3.story table.rt.has-hero th button{padding-inline:0;letter-spacing:0}}
+.item-head{display:flex;align-items:center;gap:26px;margin:4px 0 24px;padding:20px 26px 20px 22px;border-radius:30px;background:var(--glass);box-shadow:var(--glass-edge)}
+.item-head .disc{flex:none;display:grid;place-items:center;width:116px;height:116px;border-radius:50%}
+.item-head .disc img{width:72px;height:72px;object-fit:contain}
+.item-head>div:not(.seg){flex:1;min-width:0}
+.t3.story .item-head h2{margin:0;color:var(--title);font-size:1.6rem;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.item-head p{margin:5px 0 0;color:var(--mute);font-size:.9rem}
+.item-head .each{font-size:1rem}.item-head .each strong{color:var(--accent-i);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.item-head a{color:inherit;text-decoration:underline;text-decoration-color:#d6c1b6;text-underline-offset:3px}.item-head a:hover{color:var(--plum)}
+.t3.story .item-head .seg{flex:none;margin:0}
+@media(max-width:760px){.item-head{flex-wrap:wrap;gap:16px 18px;padding:18px}.t3.story .item-head .seg{display:flex;width:100%}.item-head .seg button{flex:1;text-align:center}}
+@media(max-width:640px){.item-head .disc{width:104px;height:104px}.item-head .disc img{width:58px;height:58px}.t3.story .item-head h2{font-size:1.35rem}}
+
+/* Rotational packs: a small calendar under the pack tiles, kept quiet on purpose */
+.t3.story .rota{margin-top:30px}
+#rotation:empty{display:none}
+.rota-in{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:26px 32px;align-items:start}
+.rota-cal{padding:16px;border-radius:22px;background:var(--glass-in);box-shadow:var(--glass-in-edge)}
+.rota-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rota-nav .prev svg{transform:scaleX(-1)}
+.rota-nav .soft-btn:disabled{opacity:.35;pointer-events:none}
+.rota-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;text-align:center}
+.rota-days b{padding-bottom:4px;color:var(--mute);font-size:.74rem;font-weight:600}
+.rota-days>div{min-height:40px;padding-bottom:4px}
+.rota-days em{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;font-style:normal;font-size:.84rem;font-variant-numeric:tabular-nums}
+.rota-days .today em{background:var(--plum);color:#fff;font-weight:700}
+.rota-days i{display:block;height:5px;margin-bottom:2px}
+.rota-days .from{margin-left:16%;border-radius:9px 0 0 9px}.rota-days .to{margin-right:16%;border-radius:0 9px 9px 0}.rota-days .from.to{border-radius:9px}
+.rota .tone0{background:#6675bb}.rota .tone1{background:#d9793f}.rota .tone2{background:#6f8a53}.rota .tone3{background:#dda93f}.rota .tone4{background:#a45b8e}.rota .tone5{background:#3f9599}.rota .tone6{background:#c0503f}.rota .tone7{background:#8d7b6c}.rota .tonenone{box-sizing:border-box;border:2px solid #c3bdc9}
+.rota-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px 22px}
+.rota-list li{display:flex;gap:12px}
+.rota-list li>i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%}
+.rota-list button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:#d6c1b6;text-underline-offset:3px}
+.rota-list button:hover{color:var(--plum)}.rota-list button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.rota-list strong{font-weight:600}
+.rota-list span{display:block;margin-top:3px;color:var(--mute);font-size:.86rem}.rota-list .on{color:var(--green-i);font-weight:600}
+@media(max-width:760px){.rota-in{grid-template-columns:minmax(0,1fr)}.rota-cal{padding:14px 10px}}
+
+/* Pack pop-up: the same starry night, in the painting's blues with a poppy horizon */
+@media(max-width:640px){
+.t3.story:not(.dash) .page-head{display:block;min-height:0;margin:0 0 18px;padding:0;border-radius:0;background:none;box-shadow:none}
+.story .page-head>.petals{display:none}
+.t3.story:not(.dash) .page-head h1{color:var(--title);font-size:1.55rem}
+.t3.story:not(.dash) .page-head .sub{color:var(--mute);font-weight:400}
+.t3.story:not(.dash) .page-head :is(.eyebrow,.kd-chip){color:var(--mute)}
+.t3.story:not(.dash) .page-head .eyebrow a{color:var(--accent-i)}
+.peek{display:block}
+}

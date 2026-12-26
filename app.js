@@ -3,11 +3,18 @@ const fmt = (n, d = 4) => (n == null ? "unpriced" : "$" + n.toFixed(d));
 const fmtUnit = n => n > 0 && n < 0.001 ? "$" + n.toFixed(6) : fmt(n);
 
 // Loading the sheet and working out item values live in values.js, shared with other sites
-const { num, parseCSV, table, get, unitValues } = window.KSValues;
+const { num, parseCSV, table, unitValues } = window.KSValues;
+// The popups tab is for packs that belong to an event. Any other pack goes in the packs tab, so one left here is skipped
+const get = async name => {
+  const d = await window.KSValues.get(name);
+  return name === "popups" ? { popups: d.popups.filter(p => p.event || p.recurring) } : d;
+};
 
-window.addEventListener("unhandledrejection", e =>
+window.addEventListener("unhandledrejection", e => {
+  clearSkeleton();
   document.querySelector("main").insertAdjacentHTML("afterbegin",
-    `<p class="bad">Couldn't load the data: ${e.reason.message}. Check the links in config.js.</p>`));
+    `<p class="bad">Couldn't load the data: ${e.reason.message}. Check the links in config.js.</p>`);
+});
 
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -83,6 +90,7 @@ const ICONS = {
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
   star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h0M15.5 8.5h0M12 12h0M8.5 15.5h0M15.5 15.5h0" stroke-width="2.6"/>',
+  game: '<path d="M7.5 7h9a4.5 4.5 0 014.4 3.6l.9 4.6a2.6 2.6 0 01-4.6 2L15.5 15h-7l-1.7 2.2a2.6 2.6 0 01-4.6-2l.9-4.6A4.5 4.5 0 017.5 7z"/><path d="M8.5 9.5v3M7 11h3M15 11h0M17.5 11h0"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -177,29 +185,33 @@ function lanternPlay(head) {
   head.addEventListener("click", e => { const l = at(e); if (l) launch(l); });
 }
 function header(active) {
-  document.body.classList.add("t3");
+  document.body.classList.add("t3", "story");
   const pages = [
     ["index.html", "Dashboard", "home", "Track what Kingshot packs, shops and events are really worth."],
     ["event.html", "Seasonal events", "star", "Holiday and limited-time events, each with its currency shop and pop-up packs."],
     ["recurring.html", "Recurring events", "repeat", "Events that come back on a rotation, with their currency shops ranked by dollars of value per token and their pop-up packs."],
     ["shops.html", "Permanent event shops", "bag", "Currency shops that are always available, ranked by dollars of value per token."],
-    ["popups.html", "Pop-up packs", "gift", "How special event packs compare with the same contents at regular prices."],
     ["packs.html", "Regular packs", "box", "Every regular pack and what is inside. A base pack sets the value of an item."],
     ["finder.html", "Item finder", "search", "Pick an item to find the best value pack and shop for it right now."],
-    ["build.html", "Pack builder", "calc", "Type in a pack's items and price to see how it compares with regular packs."],
+    ["build.html", "Pack builder", "calc", "Search for a pack's items, add the price, and see how it compares with regular packs."],
     ["masterlist.html", "Masterlist", "list", "What every upgrade item is worth in dollars, based on regular packs."],
     ["others.html", "Other Pages by Mira", "link", "More Kingshot tools I built.", true],
     ["https://mirakingshot.github.io/", "My other projects", "ext", ""]
   ];
   const cur = pages.find(p => p[0] === active);
+  // Side menu
+  const link = (h, t) => `<a href="${h}"${h === active ? " aria-current=page" : ""}${/^https?:/.test(h) ? ' class="ext" target="_blank" rel="noopener"' : ""}>${icon(pages.find(p => p[0] === h)[2])}${t}</a>`;
+  const group = (name, links) => `<div class="nav-group" role="group" aria-label="${esc(name)}"><p aria-hidden="true">${esc(name)}</p>${links.map(l => link(...l)).join("")}</div>`;
   const logo = `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 8-11 18L5 11z" fill="#c2335f"/><path d="M5 11h22L16 29z" fill="#ffb3c3"/><path d="M16 3l5 8H11z" fill="#f0708f"/></svg>`;
   document.body.insertAdjacentHTML("afterbegin",
     `<aside class="side"><div class="brand">${logo}<span>Mira’s KS<small>Value Guide</small></span></div>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${icon("menu")}</button>
-    <nav id="site-nav" aria-label="Pages">${pages.filter(p => !p[4]).map(([h, t, i]) => `<a href="${h}" title="${t}"${h === active ? " aria-current=page" : ""}${/^https?:/.test(h) ? ' class="ext" target="_blank" rel="noopener"' : ""}>${icon(i)}${t}</a>`).join("")}</nav>
+    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${link("https://mirakingshot.github.io/", "My other projects")}</nav>
     <p class="tagline">built on #1584 pack data</p></aside>`);
+  // Phones show the painting behind the page (.peek); wider screens show it in the title banner
+  const petals = `<span class="petals" aria-hidden="true">${"<i></i>".repeat(6)}</span>`;
   document.querySelector("main").insertAdjacentHTML("afterbegin",
-    `<header class="page-head">${sky(active === "index.html")}<p class="eyebrow">Mira’s KS Value Guide</p><h1>${cur[1]}</h1><p class="sub">${cur[3]}</p></header><div class="stats" id="stats"></div>`);
+    `${active === "index.html" ? "" : `<div class="peek" aria-hidden="true">${petals}</div>`}<header class="page-head">${active === "index.html" ? "" : petals}<p class="eyebrow">Mira’s KS Value Guide</p><h1>${cur[1]}</h1><p class="sub">${cur[3]}</p></header>`);
   document.querySelector("main").insertAdjacentHTML("beforeend", `<footer class="credits">made with love by <a href="https://mirakingshot.github.io/">Mira [238339221]</a></footer>`);
   // Phones: the page links sit behind the menu button
   const side = document.querySelector(".side"), menu = side.querySelector(".menu-btn");
@@ -207,15 +219,67 @@ function header(active) {
   menu.addEventListener("click", () => setMenu(!side.classList.contains("open")));
   document.addEventListener("click", e => { if (!e.target.closest(".menu-btn, #site-nav")) setMenu(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); } });
-  if (active === "index.html") lanternPlay(document.querySelector(".page-head"));
+  // The search bar folds into a round button once you scroll
+  const fold = () => document.body.classList.toggle("scrolled", scrollY > 30);
+  addEventListener("scroll", fold, { passive: true }); fold();
   eventBell();
-  siteSearch();
+  siteSearch(pages.filter(p => !p[4] && !/^https?:/.test(p[0])).map(p => ({ name: p[1], href: p[0], kind: "Page" })));
+  skeleton(active);
 }
 
-// Row of result boxes under the page title, used by the Pack builder. list: [[label, value, iconKey, tone("" | "pink" | "peach")]]
-function stats(list) {
-  document.getElementById("stats").innerHTML = list.map(([l, v, i, t]) =>
-    `<div class="stat ${t || ""}"><span class="tile">${icon(i)}</span><div><p>${l}</p><strong>${v}</strong></div></div>`).join("");
+// Placeholder tiles while the sheet loads. They use the same classes as the real tiles, so nothing jumps when those replace them.
+// Words that are always the same (titles, sort buttons, search boxes) are shown right away; only what comes from the sheet is a gray bar
+function skeleton(page) {
+  const params = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const times = (n, s) => Array(n).fill(s).join("");
+  const txt = s => `<b class="sk">${s}</b>`;
+  const seg = (labels, on = 0, arrow = "↓") => `<div class="seg">${labels.map((l, i) => `<button type="button" disabled aria-pressed="${i === on}">${l} <span>${i === on ? arrow : ""}</span></button>`).join("")}</div>`;
+  const head = (title, note, search, sorts) => `<div class="tiles-head"><div><h2>${title}</h2><p>${note}</p></div>${sorts ? `<input type="search" placeholder="${search}" disabled>${sorts}` : ""}</div>`;
+  const circles = n => `<div class="shop-row">${times(n, `<a><span class="sk-disc"></span>${txt("Item name")}</a>`)}</div>`;
+  const rows = n => `<ul class="inside ranks">${times(n, `<li><a><i class="sk place"></i><i class="sk item-img"></i><span class="what"><strong>${txt("Name of the item")}</strong><span class="dim">${txt("1,000 tokens")}</span></span><span class="score"><strong>${txt("100%")}</strong><span class="bar"></span><span class="dim">${txt("0.0000")}</span></span></a></li>`)}</ul>`;
+  const list = (n, sorts, title = txt("Name of shop"), note = "A token is worth up to " + txt("$0.000000")) => `<section class="card shop-view"><div class="shop-top"><div><h2>${title}</h2><p>${note}</p></div>${sorts}</div>${rows(n)}</section>`;
+  const packs = (n, title, sorts, cats) => head(title, "Tap a pack to choose an item and price, and see what it is worth.", "Search packs or items", sorts) +
+    (cats ? `<div class="cat-row">${["All 26", "Rotational Pack 8", "Weekly Cards 5", "Deals Pack 6", "Regular Pack 6", "Event Pack 1"].map(c => `<button type="button" class="chip blank" disabled>${c}</button>`).join("")}</div>` : "") +
+    `<ul class="item-tiles">${times(n, `<li class="item-tile pack-tile"><span class="pic sk-disc"></span><span class="name${cats ? " tall" : ""}">${txt("Name of pack")}</span><span class="src">${txt("3 options")}</span><div class="foot"><strong>${txt("$4.99")}</strong><span class="ratio">${txt("1.00x")}</span></div></li>`)}</ul>`;
+  const events = (n, title, note) => {
+    if (!params.get("e")) return head("Choose an event", note) +
+      `<div class="event-tiles">${times(n, `<div class="event-tile past">${paperBoat()}<strong>${txt("Event name")}</strong><span class="holds">${txt("1 shop, 2 packs")}</span><span class="when">${txt("Ended Jan 1")}</span></div>`)}</div>`;
+    // One event: its name is in the address, so the title banner has its final size from the start
+    document.querySelector("h1").textContent = params.get("e");
+    document.querySelector(".eyebrow").innerHTML = `<a href="${page}">${title}</a> / ${esc(params.get("e"))}`;
+    document.querySelector(".sub").textContent = "Valued at regular pack prices.";
+    return list(10, '<div class="seg blank"></div>', undefined, txt("What is inside this one"));
+  };
+  // The loading note is read out by screen readers; the placeholder shapes are not
+  const put = (el, html) => { el.innerHTML = `<div class="skel"><span class="skel-note" role="status">Loading…</span><div aria-hidden="true">${html}</div></div>`; el.hidden = false; };
+  ({
+    "index.html": () => {
+      $("now").querySelector(".banners").innerHTML = '<span class="skel-note" role="status">Loading events…</span>' + times(2, `<div class="slide has-shop skel" aria-hidden="true"><span class="market photo"><span class="slide-text"><strong>${txt("Name of event")}</strong><span class="ends">${txt("2d 10h left")}</span></span></span><span class="rewards"><span class="rewards-best"><span class="rewards-name">Top value</span><span class="rewards-pics">${times(3, '<i class="sk"></i>')}</span></span><span class="rewards-btns"><span class="shop-btn"><span class="lab"><span>Shop</span></span></span><span class="sim-btn"><span class="lab"><span>Simulator</span></span></span></span></span></div>`);
+      put($("top-packs"), `<div class="row-head"><h2>Best event packs</h2></div><ul class="pack-cards">${times(4, `<li><div class="pack-card"><span class="worth">${txt("2.00x")}</span><i class="sk-disc"></i><strong>${txt("Name of pack")}</strong><span>${txt("Event name")}</span></div></li>`)}</ul>`);
+      put($("shop-strip"), `<div class="row-head"><h2>Permanent event shops</h2><a>See all</a></div><div class="shop-row">${times(7, `<a><span class="sk-disc"></span><b>${txt("Shop name")}<small>${txt("Best buy: name of item")}</small></b></a>`)}</div>`);
+    },
+    "event.html": () => put($("body"), events(5, "Seasonal events", "Each one has its currency shop and pop-up packs.")),
+    "recurring.html": () => put($("body"), events(10, "Recurring events", "These come back on a rotation, each with its currency shop or pop-up packs.")),
+    "shops.html": () => put($("shops"), circles(7) + list(8, seg(["Best value", "Tokens", "Name"]))),
+    "packs.html": () => put($("packs"), packs(20, "All packs", seg(["Name", "Price", "Best ratio"], 0, "↑"), true)),
+    "finder.html": () => {
+      put($("quick"), times(10, `<a><span class="sk-disc"></span>${txt("Item name")}</a>`));
+      if (params.get("item")) put($("result"), `<section class="item-head"><span class="disc sk-disc"></span><div><h2>${txt("Name of item")}</h2><p class="each"><strong>${txt("$0.0000")}</strong></p><p>${txt("Set by the base pack")}</p></div>${seg(["Available now", "All"], params.get("show") === "all" ? 1 : 0, "")}</section>
+        <div class="found">${list(8, seg(["Ratio", "Units", "Price", "Share"]), "Best packs", txt("28 packs") + (params.get("show") === "all" ? " with it, on sale now or coming back." : " on sale with it.") + " Tap one to see inside.")}${list(3, seg(["Best value", "Shop"]), "Best shops", txt("5 open offers") + ". The score compares it with the best item in that shop.")}</div>`);
+    },
+    "build.html": () => {
+      put($("found"), '<h3 class="quick-add">Quick Add:</h3>' + circles(10));
+      put($("rows"), times(2, `<div class="build-row"><span class="well"><i class="sk"></i></span><span class="text"><span class="name">${txt("Name of item")}</span><span class="src">${txt("$0.0000 each")}</span></span><label class="qty"><input disabled></label><strong>${txt("$0.00")}</strong><span class="soft-btn drop"></span></div>`));
+      put($("result"), `<p class="score-line"><strong>${txt("1.00x")}</strong></p><p class="sum-line two">${txt("About as much as regular packs")}</p><dl><div><dt>Fair price for these items</dt><dd>${txt("$0.00")}</dd></div><div><dt>Difference</dt><dd>${txt("$0.00")}</dd></div></dl>`);
+      $("pack-note").textContent = "This is an example. Add an item to start your own.";
+    },
+    "masterlist.html": () => put($("t"), head("Item values", "Tap an arrow to find the best place to get that item, or <strong>?</strong> on a chest to see what is inside.", "Search items", seg(["Name", "Value", "Source"], 0, "↑")) +
+      `<ul class="soft-rows">${times(24, `<li class="soft-row"><span class="well sk-disc"></span><span class="text"><span class="name">${txt("Name of item")}</span><span class="src">${txt("Name of base pack")}</span></span><strong>${txt("$0.00")}</strong><span class="acts"><span class="soft-btn"></span></span></li>`)}</ul>`)
+  }[page] || (() => {}))();
+}
+// Takes away placeholders that nothing replaced, because the data did not load or there is nothing to show there
+function clearSkeleton() {
+  document.querySelectorAll(".skel,.skel-note").forEach(x => { const p = x.parentElement; x.remove(); if (p && p.matches("#top-packs,#shop-strip")) p.hidden = true; });
 }
 
 // cols: [{key, label, text:(row)=>html, num:true}]; sortable, searchable on col 0
@@ -335,7 +399,9 @@ function packFamilies(scored, mergeTiers) {
     const g = r.group || (count[prefix(r.name)] > 1 ? prefix(r.name) : r.name);
     if (!fams.has(g)) fams.set(g, { name: g, category: r.category || "Other", variants: [] });
     const option = r.name !== g && r.name.startsWith(g) ? r.name.slice(g.length).replace(/^\s*[-–~:]\s*/, "") : r.name;
-    fams.get(g).variants.push({ ...r, option: option || r.name });
+    // "Pack ~ Tier - Option": the middle part is what the game calls that price, shown on its price button
+    const named = mergeTiers && r.name.includes(" ~ ") && option.match(/^(.+?) - (.+)$/);
+    fams.get(g).variants.push({ ...r, option: named ? named[2].trim() : option || r.name, ...(named && { tier: named[1].trim() }) });
   });
   return (mergeTiers ? joinTiers([...fams.values()]) : [...fams.values()]).map(f => {
     const prices = f.variants.map(v => v.price).filter(isFinite), worths = f.variants.map(v => v.worth);
@@ -464,6 +530,8 @@ function shopCard(el, m, s) {
 
 // Events with their own picture, such as their token; add a line here (lowercase name) for a new one
 const EVENT_IMAGES = { "winter of plenty": "images/wintertoken.png", "harvest festival": "images/feastbag.png" };
+// Wide pictures for an event's dashboard tile, about 3 times as wide as tall with the subject on the right and a calm left side; without one the tile shows a drawn market stall
+const EVENT_SCENES = { "winter of plenty": "images/event-winter-of-plenty.webp" };
 // Pictures that stand for an event {name, shops, packs}: its own picture, then its best shop items, then the top items of its best packs
 function eventPics(e, m) {
   const items = [...e.shops.flatMap(s => shopData(m, s).order), ...[...e.packs].sort((a, b) => b.ratio - a.ratio).flatMap(p => [...p.lines].sort((a, b) => (b.worth || 0) - (a.worth || 0)))];
@@ -473,6 +541,37 @@ function eventPics(e, m) {
 function eventWhen(st) {
   const day = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   return st.state === "past" ? "Ended " + day(st.end) : st.state === "upcoming" ? "Starts " + day(st.start) : st.end ? "Until " + day(st.end) : "On now";
+}
+// The night market on a running event's dashboard tile: a stall with a treasure chest holding the event's picture.
+// Events with "winter", "snow", "blizzard" or "ice" in the name get snow; the rest get green hills and stars
+function eventScene(name, pic) {
+  const snow = /winter|snow|blizzard|ice|christmas/i.test(name), id = "sc" + Math.random().toString(36).slice(2, 8);
+  const [far, near, tree, ground, shade] = snow ? ["#8fa2dc", "#b9c7ee", "#54689f", "#fff", "#dde5f8"] : ["#5f7a86", "#6f9180", "#3f5f63", "#8fb08a", "#7a9c78"];
+  const pine = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-6" width="8" height="12" fill="#6b4a3f"/>${[[0, 30], [-22, 25], [-42, 19]].map(([dy, r]) => `<path d="M0 ${dy - 34}L${r} ${dy - 4}Q0 ${dy + 3} ${-r} ${dy - 4}Z" fill="${c}"/>${snow ? `<path d="M0 ${dy - 34}L${r * .5} ${dy - 19}Q${r * .28} ${dy - 14} ${r * .12} ${dy - 19}Q${-r * .1} ${dy - 13} ${-r * .24} ${dy - 18}Q${-r * .38} ${dy - 15} ${-r * .5} ${dy - 19}Z" fill="#fff"/>` : ""}`).join("")}</g>`;
+  const flake = (x, y, r) => `<g stroke="#fff" stroke-width="${r / 6}" stroke-linecap="round" opacity=".9">${[0, 60, 120].map(a => `<path d="M${x - r} ${y}H${x + r}M${x + r * .85} ${y - r * .32}L${x + r * .5} ${y}L${x + r * .85} ${y + r * .32}M${x - r * .85} ${y - r * .32}L${x - r * .5} ${y}L${x - r * .85} ${y + r * .32}" fill="none" transform="rotate(${a} ${x} ${y})"/>`).join("")}</g>`;
+  const star = (x, y, r) => `<path d="M${x} ${y - r}Q${x + r * .15} ${y - r * .15} ${x + r} ${y}Q${x + r * .15} ${y + r * .15} ${x} ${y + r}Q${x - r * .15} ${y + r * .15} ${x - r} ${y}Q${x - r * .15} ${y - r * .15} ${x} ${y - r}Z" fill="#ffe2a0"/>`;
+  const bit = snow ? flake : star, dots = [[206, 60], [172, 24], [252, 74], [300, 14], [140, 40], [96, 18], [384, 40], [226, 104], [-30, 30], [-90, 60], [-150, 24], [60, 70], [20, 104], [-220, 80]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.6 : 2.4}" fill="#fff" opacity=".8"/>`).join("");
+  return `<svg class="nightmarket" viewBox="0 0 400 220" preserveAspectRatio="xMaxYMax slice" overflow="visible" aria-hidden="true"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd980" stop-opacity=".75"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient></defs>
+    ${dots}${bit(266, 28, 12)}${bit(282, 62, 7)}${bit(222, 66, 6)}${bit(378, 26, 9)}
+    <path d="M-700 190Q-520 130 -330 172T0 176Q90 140 190 166T400 146V220H-700Z" fill="${far}" opacity=".45"/>${pine(262, 178, 1.2, tree)}${pine(236, 184, .75, tree)}${pine(394, 170, 1.4, tree)}
+    <path d="M-700 200Q-460 160 -240 190T0 194Q110 166 220 182T400 176V220H-700Z" fill="${near}"/>
+    <g transform="translate(76 37) scale(.81)"><g><path d="M262 92H384V190H262Z" fill="#7d4a3c"/><path d="M262 92H384V116H262Z" fill="#5f352d"/><path d="M262 84h8v108h-8zM376 84h8v108h-8z" fill="#a9694c"/>
+      <circle cx="322" cy="140" r="66" fill="url(#${id})"/>
+      <path d="M323 34L398 92H248Z" fill="#c9443a"/><path d="M323 34L286 92H248ZM323 34L342 92H305ZM323 34L398 92H378Z" fill="#dd6552"/>
+      <path d="M246 90h154v8q-9.500 13 -19 0q-9.500 13 -19.500 0q-9.500 13 -19 0q-9.500 13 -19.500 0q-9.500 13 -19 0q-9.500 13 -19.500 0q-9.500 13 -19 0q-9.500 13 -19.500 0z" fill="#b2382f"/>${snow ? '<path d="M323 28L352 52Q344 60 336 53Q328 63 320 54Q312 62 304 55Q298 58 294 52Z" fill="#fff"/><path d="M244 92Q262 76 280 86Q262 90 252 97ZM402 92Q386 76 368 86Q386 90 394 97Z" fill="#fff"/>' : ""}
+      <path d="M323 34V14" stroke="#a9694c" stroke-width="3"/><path d="M323 13l20 6l-20 7z" fill="#f5c15a"/></g>
+    <g><path d="M243 128V186" stroke="#7d4a3c" stroke-width="4" stroke-linecap="round"/><circle cx="243" cy="122" r="26" fill="url(#${id})"/><path d="M236 114h14l-2 17h-10z" fill="#ffd980" stroke="#7d4a3c" stroke-width="2.500" stroke-linejoin="round"/><path d="M233 114l10 -8l10 8z" fill="#7d4a3c"/></g>
+    <g class="chest"><path d="M280 152Q280 128 298 126H348Q366 128 366 152Z" fill="#8a4a2b"/><path d="M286 152Q287 134 300 132H346Q359 134 360 152Z" fill="#4e2a20"/><circle cx="323" cy="140" r="44" fill="url(#${id})"/>${pic ? `<image href="${pic}" x="293" y="100" width="60" height="60"/>` : ""}
+      <rect x="278" y="152" width="90" height="42" rx="6" fill="#b06a3c"/><path d="M278 158q0 -6 6 -6h78q6 0 6 6v5h-90z" fill="#f0b84c"/><path d="M288 163h9v31h-9zM349 163h9v31h-9z" fill="#f0b84c"/><rect x="314" y="156" width="18" height="18" rx="5" fill="#ffd980" stroke="#8a4a2b" stroke-width="2"/><circle cx="323" cy="164" r="2.600" fill="#8a4a2b"/></g></g>
+    <path d="M150 220Q190 192 250 194Q300 186 330 194T400 188V220Z" fill="${ground}"/><path d="M-700 212Q-420 190 -200 206T0 206Q120 190 240 208T400 206V220H-700Z" fill="${shade}"/></svg>`;
+}
+// The paper boat on an event tile, carrying the event's picture. Awake while the event is on, asleep otherwise
+function paperBoat(pic, live) {
+  const cloud = (x, y, s) => `<g class="cloud" transform="translate(${x} ${y}) scale(${s})"><circle cx="-24" cy="4" r="12"/><circle cx="-6" cy="-5" r="16"/><circle cx="16" cy="0" r="13"/><rect x="-36" y="0" width="66" height="16" rx="8"/></g>`;
+  const face = live ? '<g class="eye"><circle cx="85" cy="112" r="3.1"/><circle cx="115" cy="112" r="3.1"/></g><path d="M95 115Q100 121 105 115"/>' : '<path d="M81 112q4 4 8 0M111 112q4 4 8 0M97 117q3 2.500 6 0"/>';
+  return `<svg class="boat" viewBox="0 0 200 152" aria-hidden="true">${cloud(38, 30, .6)}${cloud(168, 46, .5)}<path class="twinkle1" d="M160 10Q161 15 166 16Q161 17 160 22Q159 17 154 16Q159 15 160 10Z"/><circle class="sun" cx="100" cy="58" r="46"/>
+    <g class="afloat">${pic ? `<image href="${pic}" x="66" y="27" width="68" height="68"/>` : ""}<path class="hull" d="M34 94H166L142 136H58Z"/><path class="fold" d="M34 94L72 104L100 94L128 104L166 94L142 136H58Z"/><g class="face">${face}</g><g class="blush"><ellipse cx="75" cy="119" rx="5.500" ry="3.500"/><ellipse cx="125" cy="119" rx="5.500" ry="3.500"/></g></g>
+    <path class="sea" d="M8 130q12 -10 24 0t24 0t24 0t24 0t24 0t24 0t24 0t16 0V144q0 8 -8 8H16q-8 0 -8 -8Z"/><path class="crest" d="M20 142q9 -6 18 0M92 142q9 -6 18 0M150 142q9 -6 18 0"/></svg>`;
 }
 // Tiles for the Seasonal and Recurring events pages. list: [{name, shops, packs, st, undated}], page: the html file each tile opens.
 // Other tiles show a picture from the event: its best shop item, or the top item of its best pack, different on every tile
@@ -485,7 +584,7 @@ function eventTiles(list, m, page) {
   };
   const count = (n, w) => n ? n + " " + w + (n === 1 ? "" : "s") : "";
   const holds = e => [count(e.shops.length, "shop"), count(e.shops.reduce((n, s) => n + shopTiers(s).filter(g => g.tier).length, 0), "tier"), count(e.packs.length, "pack")].filter(Boolean).join(", ");
-  return `<div class="event-tiles">${list.map(e => `<a class="event-tile ${e.undated ? "undated" : e.st.state}" href="${page}?e=${encodeURIComponent(e.name)}"><strong>${esc(e.name)}</strong><span class="holds">${holds(e)}</span>${e.undated ? "" : `<span class="when" title="${esc(e.st.label)}">${eventWhen(e.st)}</span>`}<img src="${face(e)}" alt="" width="84" height="84"></a>`).join("")}</div>`;
+  return `<div class="event-tiles">${list.map(e => `<a class="event-tile ${e.undated ? "undated" : e.st.state}" href="${page}?e=${encodeURIComponent(e.name)}">${paperBoat(face(e), !e.undated && e.st.state === "active")}<strong>${esc(e.name)}</strong><span class="holds">${holds(e)}</span>${e.undated ? "" : `<span class="when" title="${esc(e.st.label)}">${eventWhen(e.st)}</span>`}</a>`).join("")}</div>`;
 }
 
 // The item that stands for a pack: its base item, else the one worth the most, preferring items with a picture
@@ -520,7 +619,7 @@ function packSheet(host, link, onShow) {
     }).join("")}</div>`;
     const prices = !multi || fam.paired ? "" : `<h3>Price tier</h3><div class="prices">${fam.levels.map(l => `<button type="button" class="price" data-price="${l.price}" aria-pressed="${l.price === v.price}">${money(l.price)}${l.variants[0].tier ? `<span>${esc(l.variants[0].tier)}</span>` : ""}</button>`).join("")}</div>`;
     const lines = v.lines.map(l => `<li><img class="item-img" src="${itemImg(l.item)}" alt=""><span class="what"><strong>${esc(l.item)}</strong><span class="dim">${isFinite(l.qty) ? "× " + l.qty.toLocaleString() : ""}${l.base ? ' <span class="pill green" title="This pack sets the value of this item">base</span>' : ""}</span></span><span class="amt">${l.worth == null ? '<span class="pill amber">unpriced</span>' : fmt(l.worth, 2)}</span></li>`).join("");
-    sheet.innerHTML = `<div class="pack-hero"><div><h2 id="pack-h">${esc(fam.name)}</h2><p class="hero-price">${money(v.price)}</p>${v.limit ? `<p>Limit ${esc(v.limit)}</p>` : ""}</div><span class="moon"><img src="${itemImg(item)}" alt="" width="86" height="86"></span><button type="button" class="evpop-x" aria-label="Close">${icon("close")}</button></div>
+    sheet.innerHTML = `<div class="pack-hero"><div><h2 id="pack-h">${esc(fam.name)}</h2><p class="hero-price">${money(v.price)}</p>${fam.rota ? `<p class="rota-now${fam.rota.on ? " on" : ""}">${fam.rota.text}</p>` : ""}${v.limit ? `<p>Limit ${esc(v.limit)}</p>` : ""}</div><span class="moon"${glow(itemImg(item))}><img src="${itemImg(item)}" alt="" width="86" height="86"></span><button type="button" class="evpop-x" aria-label="Close">${icon("close")}</button></div>
       <div class="pack-body">${options}${prices}<h3>What’s inside</h3><ul class="inside">${lines}</ul>
       ${v.missing.length ? `<p class="dim">${esc(v.missing.join(", "))} ${v.missing.length === 1 ? "has" : "have"} no price yet, so the real ratio is higher.</p>` : ""}
       <div class="tally" aria-live="polite"><div><span>Worth at regular prices</span><strong>${fmt(v.worth, 2)}</strong></div><div><span>${Math.abs(diff) < 0.005 ? "Same as the price" : `${money(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than the price`}</span><strong>${v.ratio.toFixed(2)}x ${pill(v)}</strong></div></div>
@@ -538,7 +637,61 @@ function packSheet(host, link, onShow) {
   if (onShow) sheet.addEventListener("close", () => onShow(null));
   return (f, v) => { fam = f; cur = v; paint(); sheet.showModal(); sheet.scrollTop = 0; };
 }
-// Pack tiles with search, sorting and category chips, used by the Regular and Pop-up packs pages. rows: packFamilies(scored, true).
+// The twinkle on the value pill of packs worth 2.00x or more (Great)
+const twinkle = `<svg class="twinkle" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z"/></svg>`;
+// The glow behind an item takes the main colour of its picture, so new pictures work by themselves. Reds lean to peach
+const GLOW = {};
+function glowOf(img) {
+  const c = Object.assign(document.createElement("canvas"), { width: 24, height: 24 }).getContext("2d", { willReadFrequently: true });
+  c.drawImage(img, 0, 0, 24, 24);
+  const d = c.getImageData(0, 0, 24, 24).data;
+  let x = 0, y = 0, sum = 0, solid = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const [r, g, b] = [d[i], d[i + 1], d[i + 2]], w = (Math.max(r, g, b) - Math.min(r, g, b)) * d[i + 3] / 65025;
+    const a = Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b);
+    x += w * Math.cos(a); y += w * Math.sin(a); sum += w; solid += d[i + 3] / 255;
+  }
+  let h = Math.round(Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  if (h < 24 || h > 330) h = 24;
+  return [h, Math.round(Math.min(80, 25 + 130 * sum / (solid || 1))) + "%"];
+}
+// Toggle buttons: the navy pill slides from the old choice to the new one. Most lists redraw their buttons on a click, so the old
+// place is noted first and the slide plays on whatever toggle is there afterwards. Clicking again mid-slide carries on from where the pill is
+document.addEventListener("click", e => {
+  const seg = e.target.closest?.(".seg"), on = '[aria-pressed="true"]';
+  if (!seg || !e.target.closest("button") || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const place = (s, el) => { const a = s.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height }; };
+  const all = () => [...document.querySelectorAll(".seg")], nth = all().indexOf(seg), old = seg.querySelector(on);
+  if (!old) return;
+  const from = place(seg, seg.querySelector(".thumb") || old), was = [...seg.querySelectorAll("button")].indexOf(old), rest = getComputedStyle(seg.querySelector(`button:not(${on})`) || old).color;
+  requestAnimationFrame(() => {
+    const now = all()[nth], next = now?.querySelector(on);
+    if (!next) return;
+    const buttons = [...now.querySelectorAll("button")];
+    if (buttons.indexOf(next) === was) return;
+    now.querySelector(".thumb")?.remove();
+    const to = place(now, next), thumb = document.createElement("i"), time = { duration: 340, easing: "cubic-bezier(.32,.72,0,1)" };
+    const at = p => ({ transform: `translate(${p.x}px,${p.y}px)`, width: p.w + "px", height: p.h + "px" });
+    thumb.className = "thumb";
+    now.prepend(thumb);
+    now.classList.add("sliding");
+    next.animate({ color: [rest, "#fff"] }, time);
+    buttons[was]?.animate({ color: ["#fff", rest] }, time);
+    thumb.animate([at(from), at(to)], { ...time, fill: "forwards" }).onfinish = () => {
+      if (!thumb.isConnected) return;
+      thumb.remove(); now.classList.remove("sliding");
+    };
+  });
+}, true);
+// Goes inside the tag of a circle that holds an item picture. Known colours are there from the start, new ones arrive with the picture
+const glow = src => ` data-glow="${esc(src)}"${GLOW[src] ? ` style="--h:${GLOW[src][0]};--s:${GLOW[src][1]}"` : ""}`;
+document.addEventListener("load", e => {
+  const src = e.target.matches?.("[data-glow] > img") && e.target.getAttribute("src");
+  if (!src || GLOW[src] || src !== e.target.parentNode.dataset.glow) return;
+  try { GLOW[src] = glowOf(e.target); } catch { return; }
+  document.querySelectorAll("[data-glow]").forEach(p => { if (p.dataset.glow === src) { p.style.setProperty("--h", GLOW[src][0]); p.style.setProperty("--s", GLOW[src][1]); } });
+}, true);
+// Pack tiles with search, sorting and category chips, used by the Regular packs page. rows: packFamilies(scored, true).
 // ?pack=NAME&price=N in the address opens that pack straight away
 function packShelf(root, rows, title, sort) {
   rows.forEach(packExtras);
@@ -554,10 +707,10 @@ function packShelf(root, rows, title, sort) {
   const draw = () => {
     const list = rows.filter(r => (!cat || r.category === cat) && r.find.includes(q))
       .sort((a, b) => (key === "name" ? a.name.localeCompare(b.name, "en", { numeric: true }) : a[key] - b[key]) * dir || a.name.localeCompare(b.name));
-    grid.innerHTML = list.map(r => `<li class="item-tile pack-tile"><span class="pic n${r.pics.length}">${r.pics.map(s => `<img src="${s}" alt="" width="60" height="60" loading="lazy">`).join("")}</span>
+    grid.innerHTML = list.map(r => `<li class="item-tile pack-tile"><span class="pic n${r.pics.length}"${glow(r.pics[0])}>${r.pics.map(s => `<img src="${s}" alt="" width="60" height="60" loading="lazy">`).join("")}</span>
       <button type="button" class="name" data-i="${rows.indexOf(r)}" aria-haspopup="dialog">${esc(r.name)}</button>
       <span class="src">${r.sum || (cats.length > 1 ? esc(r.category) : "One option")}</span>
-      <span class="foot"><strong>${range(r.lo, r.hi)}</strong><span class="ratio">${r.best.toFixed(2)}x</span></span></li>`).join("") || '<li class="dim none">No packs match that search.</li>';
+      <span class="foot"><strong>${range(r.lo, r.hi)}</strong><span class="ratio${r.best >= 1.5 ? " good" : ""}">${r.best >= 2 ? twinkle : ""}${r.best.toFixed(2)}x</span></span></li>`).join("") || '<li class="dim none">No packs match that search.</li>';
     root.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.k === key; b.setAttribute("aria-pressed", on); b.lastElementChild.textContent = on ? (dir === 1 ? "↑" : "↓") : ""; });
     root.querySelectorAll(".chip").forEach(c => c.dataset.cat === cat ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current"));
   };
@@ -572,12 +725,100 @@ function packShelf(root, rows, title, sort) {
   });
   draw();
   // The same name can be sold at several prices: use the price in the link, else the one that sets an item's value
-  const params = new URLSearchParams(location.search), want = params.get("pack"), hit = want && rows.find(r => r.variants.some(v => v.name === want));
-  if (hit) { const same = hit.variants.filter(v => v.name === want); openPack(hit, same.find(v => v.price === +params.get("price")) || same.find(v => v.lines.some(l => l.base)) || same[0]); }
+  const params = new URLSearchParams(location.search);
+  const open = (want, price) => {
+    const hit = want && rows.find(r => r.variants.some(v => v.name === want));
+    if (hit) { const same = hit.variants.filter(v => v.name === want); openPack(hit, same.find(v => v.price === price) || same.find(v => v.lines.some(l => l.base)) || same[0]); }
+  };
+  open(params.get("pack"), +params.get("price"));
+  return open;
 }
 
-// Shops with their own picture, such as their token; add a line here (lowercase name) for a new one
-const SHOP_IMAGES = { "arena": "images/arena.png", "alliance championship": "images/alliancechamp.png", "swordland": "images/swordland.png", "tidal shop": "images/tidalshop.png", "kingdom of power": "images/kingdomofpower.png", "trial shop": "images/trialshop.png", "prestige shop": "images/prestige.png" };
+// When the rotational packs are in and out of the store. rules: rows of data/rotation.csv (pack, start, end, every), one per pack:
+// any one run of it and how often that comes back. This has nothing to do with the events tab.
+// fams: the pack families on the page. Each one that rotates gets .rota = {on, text, back}; its pop-up shows the text under the price
+const ROTA_AHEAD = 6; // months
+function rotationPacks(fams, rules) {
+  const k = s => String(s || "").trim().toLowerCase(), day = 864e5, now = Date.now();
+  const today = new Date(now), until = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + ROTA_AHEAD + 1, 1);
+  const wd = d => d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+  const packs = fams.filter(f => /rotat/i.test(f.category)).map(f => ({ name: f.name, fam: f, runs: [] }));
+  rules.forEach(r => {
+    const start = parseDate(r.start), end = parseDate(r.end, true);
+    if (!r.pack || !start) return;
+    const n = k(r.pack), fam = fams.find(f => k(f.name) === n) || fams.find(f => f.variants.some(v => k(v.name).startsWith(n)));
+    let p = packs.find(p => fam ? p.fam === fam : k(p.name) === n);
+    if (!p) packs.push(p = { name: fam ? fam.name : r.pack, fam, runs: [] });
+    // "2 weeks" or a number of days; blank means it does not come back
+    const every = num(r.every) * (/w/i.test(r.every) ? 7 : 1);
+    if (!(every >= 1) || !end) return p.runs.push({ start, end });
+    p.repeats = true;
+    // Back before it leaves: it never goes out, it only resets
+    if (every * day <= end - start + 1) p.always = "Resets every " + (every === 7 ? wd(start) : every + " days");
+    p.cadence = (every % 7 ? `Every ${every} days` : every === 7 ? "Every week" : `Every ${every / 7} weeks`) + (every % 7 ? "" : wd(start) === wd(end) ? ", " + wd(start) : `, ${wd(start)} to ${wd(end)}`);
+    for (let t = 0; +start + t < until; t += every * day) p.runs.push({ start: new Date(+start + t), end: new Date(+end + t) });
+  });
+  const short = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  let tone = 0;
+  packs.forEach(p => {
+    p.tone = p.always ? "none" : tone++ % 8; p.runs.sort((a, b) => a.start - b.start);
+    const on = p.runs.find(r => r.start <= now && (!r.end || r.end >= now)), next = p.runs.find(r => r.start > now), last = p.runs.filter(r => r.end && r.end < now).pop();
+    p.on = !!on;
+    p.status = p.always && on ? "Always in the store" : on ? (on.end ? "In rotation until " + short(on.end) : "In rotation since " + short(on.start)) : next ? "Out, back " + short(next.start) : last ? "Out since " + shortDate(last.end) : "No dates yet";
+    if (p.fam && p.runs.length) p.fam.rota = { on: p.on, back: next && !on ? "back " + short(next.start) : "", text: p.always && on ? "Always in the store." : on ? "In the store now" + (on.end ? `, until ${short(on.end)}.` : ".") : "Not in the store right now." + (next ? ` Back ${short(next.start)}.` : "") };
+  });
+  return packs.sort((a, b) => !!a.always - !!b.always || b.on - a.on || a.name.localeCompare(b.name));
+}
+// Their calendar, only on the Regular packs page. packs: from rotationPacks; open(name) opens a pack
+function rotationCalendar(el, packs, open) {
+  if (!packs.length) return;
+  const day = 864e5, now = Date.now(), short = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+  // A run with no end date is drawn up to today
+  const stop = r => r.end || new Date(Math.max(now, +r.start)), all = packs.flatMap(p => p.runs), month = d => { d = new Date(d); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+  const lo = Math.min(month(now), ...all.map(r => month(r.start))), hi = Math.max(month(now) + (packs.some(p => p.repeats) ? ROTA_AHEAD : 0), ...packs.filter(p => !p.repeats).flatMap(p => p.runs).map(r => month(stop(r))));
+  let cur = month(now);
+  el.className = "card rota";
+  el.setAttribute("aria-labelledby", "rota-h");
+  el.innerHTML = `<div class="card-head"><div><h2 id="rota-h">Rotational packs</h2><p>These packs come and go on a regular schedule. Upcoming dates are worked out from that pattern.</p></div></div>
+    <div class="rota-in"><div class="rota-cal"><div class="rota-nav"><button type="button" class="soft-btn prev" aria-label="Month before">${icon("go")}</button><strong aria-live="polite"></strong><button type="button" class="soft-btn next" aria-label="Month after">${icon("go")}</button></div><div class="rota-days" aria-hidden="true"></div></div><ul class="rota-list"></ul></div>`;
+  const paint = () => {
+    const y = Math.floor(cur / 12), mo = cur % 12, first = Date.UTC(y, mo, 1), days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), lead = new Date(first).getUTCDay();
+    el.querySelector(".rota-nav strong").textContent = new Date(first).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    el.querySelector(".prev").disabled = cur <= lo; el.querySelector(".next").disabled = cur >= hi;
+    // Only packs that are in this month take up a line in the day boxes
+    const inMonth = r => r.start < first + days * day && stop(r) >= first, lanes = [];
+    // Packs that are never in on the same day share a line, so the calendar stays small. One that never goes out needs no line
+    packs.map(p => p.always ? [] : p.runs.filter(inMonth)).forEach((runs, i) => {
+      if (!runs.length) return;
+      const free = lanes.find(l => !l.some(x => runs.some(r => r.start <= stop(x.r) && x.r.start <= stop(r))));
+      const own = runs.map(r => ({ r, p: packs[i] }));
+      free ? free.push(...own) : lanes.push(own);
+    });
+    el.querySelector(".rota-days").innerHTML = ["S", "M", "T", "W", "T", "F", "S"].map(d => `<b>${d}</b>`).join("") + "<span></span>".repeat(lead) +
+      Array.from({ length: days }, (_, i) => {
+        const at = first + i * day, today = now >= at && now < at + day;
+        return `<div${today ? ' class="today"' : ""}><em>${i + 1}</em>${lanes.map(l => {
+          const { r, p } = l.find(({ r }) => r.start < at + day && stop(r) >= at) || {};
+          return `<i class="${r ? `tone${p.tone}${+r.start === at ? " from" : ""}${r.end && r.end < at + day ? " to" : ""}` : ""}"></i>`;
+        }).join("")}</div>`;
+      }).join("");
+    el.querySelector(".rota-list").innerHTML = packs.map(p => {
+      const here = p.runs.filter(inMonth).map(r => `${short(r.start)} – ${r.end ? short(r.end) : "now"}`).join(", ");
+      return `<li><i class="tone${p.tone}"></i><div>${p.fam ? `<button type="button" data-pack="${esc(p.fam.variants[0].name)}">${esc(p.name)}</button>` : `<strong>${esc(p.name)}</strong>`}<span${p.on ? ' class="on"' : ""}>${p.status}</span>${p.cadence ? `<span>${p.always || p.cadence}</span>` : ""}${here && !p.always ? `<span>This month: ${here}</span>` : ""}</div></li>`;
+    }).join("").replaceAll("This month:", cur === month(now) ? "This month:" : new Date(first).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" }) + ":");
+  };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.pack) return open(b.dataset.pack);
+    cur += b.classList.contains("next") ? 1 : -1; paint();
+  });
+  paint();
+}
+
+// Shops with their own picture; add a line here (lowercase name) for a new one. A round picture named images/shop-... fills its whole circle
+const SHOP_IMAGES = { "arena": "images/shop-arena.webp", "alliance championship": "images/shop-alliancechamp.webp", "swordland": "images/shop-swordland.webp", "tidal shop": "images/shop-tidalshop.webp", "kingdom of power": "images/shop-kingdomofpower.webp", "trial shop": "images/shop-trialshop.webp", "prestige shop": "images/shop-prestige.webp" };
 // One picture per shop: its own picture, else its best item that no earlier shop in the list is using, so the pictures stay different. shops: [shopData]
 function shopFaces(shops) {
   const used = new Set();
@@ -612,7 +853,7 @@ const stateRank = { active: 0, upcoming: 1, past: 2 };
 // Top bar calendar button: badge with the number of active events, popup listing them
 function eventBell() {
   document.querySelector(".page-head").insertAdjacentHTML("afterbegin",
-    `<div class="topbar"><span class="kd-chip">#1584 · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase()} UTC</span></div>`);
+    `<div class="topbar"><span class="site-name">Mira’s KS Value Guide</span><span class="kd-chip">#1584 · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase()} UTC</span></div>`);
   // The search and calendar buttons float over the page, so they stay in reach while scrolling
   document.querySelector(".side").insertAdjacentHTML("afterend",
     `<div class="floatbar">
@@ -654,9 +895,8 @@ function popover(btn, pop, focusEl, onOpen) {
 }
 
 // Search button: finds items, packs and pages from anywhere in the guide. The sheet is only read once it is opened
-function siteSearch() {
+function siteSearch(pages) {
   const btn = document.getElementById("search-btn"), pop = document.getElementById("searchpop"), input = pop.querySelector("input"), body = pop.querySelector(".evpop-body");
-  const pages = [...document.querySelectorAll("#site-nav a:not(.ext)")].map(a => ({ name: a.textContent, href: a.getAttribute("href"), kind: "Page" }));
   let all = pages, loading;
   const show = () => {
     const q = input.value.trim().toLowerCase();
@@ -671,7 +911,7 @@ function siteSearch() {
     if (loading) return;
     loading = "busy";
     Promise.all([unitValues().catch(() => ({})), get("packs").catch(() => ({ packs: [] })), get("popups").catch(() => ({ popups: [] }))]).then(([m, { packs }, { popups }]) => {
-      const popHref = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : p.event ? "event.html?e=" + encodeURIComponent(p.event) : "popups.html?pack=" + encodeURIComponent(p.name);
+      const popHref = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : p.event ? "event.html?e=" + encodeURIComponent(p.event) : "packs.html";
       all = [
         ...Object.entries(m).map(([name, v]) => ({ name, kind: "Item", note: fmtUnit(v.unit) + " each", href: "finder.html?item=" + encodeURIComponent(name) })),
         ...pages,
@@ -683,5 +923,8 @@ function siteSearch() {
   };
   input.addEventListener("input", show);
   input.addEventListener("keydown", e => { if (e.key === "Enter") body.querySelector("a")?.click(); });
+  // Phones: the keyboard covers part of the screen, so tell the styles how much is still visible
+  const seen = () => pop.style.setProperty("--seen", visualViewport.height + "px");
+  if (window.visualViewport) { seen(); visualViewport.addEventListener("resize", seen); }
   popover(btn, pop, input, () => { load(); show(); });
 }

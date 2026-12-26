@@ -1,15 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pack builder - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>Pack builder - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
 <body><main>
-<div class="card" id="builder">
-  <div class="card-head"><div><h2>Your pack</h2><p>Type each item from the masterlist with its quantity, then the total price.</p></div>
-    <label class="price-field" for="price"><span>Total pack price</span><span class="money"><span aria-hidden="true">$</span><input id="price" type="number" min="0" step="0.01" inputmode="decimal" value="4.99"></span></label></div>
-  <datalist id="items"></datalist>
-  <div id="rows" class="brows"></div>
-  <div class="b-actions"><button type="button" class="btn" id="add">Add item</button><button type="button" class="btn ghost" id="clear">Clear all</button></div>
+<div class="builder">
+<section class="add-items" aria-labelledby="add-h">
+  <h2 id="add-h">What’s in the pack?</h2>
+  <label class="big-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="Search an item to add" aria-label="Search an item to add" autocomplete="off" enterkeyhint="done"></label>
+  <div id="found"></div>
+  <p id="said" class="unseen" role="status"></p>
+</section>
+<div class="pack-build">
+  <section aria-labelledby="pack-h">
+    <div class="build-head"><div><h2 id="pack-h">Your pack</h2><p id="pack-note"></p></div></div>
+    <ul class="pack-list" id="rows"></ul>
+    <button type="button" class="text-btn" id="clear" hidden>Clear all</button>
+  </section>
+  <aside class="pack-sum">
+    <label for="price">Total pack price</label>
+    <span class="price-box"><span aria-hidden="true">$</span><input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span>
+    <div id="result"></div>
+  </aside>
 </div>
-<div id="result"></div>
-<p class="note">Worth is what the same items cost at regular pack rates from the masterlist. Items that are not in the masterlist cannot be priced, so they are left out and the real ratio is higher. The rows start with an example pack.</p>
+</div>
+<p class="note">Worth is what the same items cost at regular pack rates from the masterlist. If something in your pack is not in the search, it has no value yet, so leave it out and the real ratio will be a little higher.</p>
 </main>
 <script src="config.js"></script>
 <script src="values.js"></script>
@@ -17,59 +30,94 @@
 <script>
 header("build.html");
 unitValues().then(m => {
-  const lower = new Map(Object.keys(m).map(k => [k.toLowerCase(), k]));
-  document.getElementById("items").innerHTML = Object.keys(m).sort().map(k => `<option value="${esc(k)}"></option>`).join("");
-  const rowsEl = document.getElementById("rows"), priceEl = document.getElementById("price");
+  // Shown before you search; any that leave the masterlist are skipped
+  const POPULAR = ["Gems", "1hr General Speed", "Truegold", "Mythic General Hero Shard", "Forgehammer", "Lucky Hero Gear Chest", "100 XP Enhancement", "Charm Design", "Charm Guide", "Gold"];
+  const $ = id => document.getElementById(id), names = Object.keys(m).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const q = $("q"), found = $("found"), rowsEl = $("rows"), priceEl = $("price");
+  // The page opens on an example. The first item you add starts your own pack; editing the example makes it yours
+  let example = true, pack = [["Gems", 10000], ["Truegold", 60]].filter(([n]) => m[n]).map(([item, qty]) => ({ item, qty }));
+  priceEl.value = "4.99";
+  clearSkeleton();
 
-  function addRow(item = "", qty = "") {
-    const d = document.createElement("div");
-    d.className = "brow";
-    d.innerHTML = `<input class="b-item" list="items" placeholder="Item name" aria-label="Item" autocomplete="off" value="${esc(item)}">` +
-      `<input class="b-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="Qty" aria-label="Quantity" value="${esc(qty)}">` +
-      `<span class="b-worth"></span><button type="button" class="b-del" aria-label="Remove this item">×</button>`;
-    rowsEl.appendChild(d);
-    return d;
+  const matches = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const starts = n => n.toLowerCase().startsWith(words[0]) ? 0 : 1;
+    return words.length ? names.filter(n => words.every(w => n.toLowerCase().includes(w))).sort((a, b) => starts(a) - starts(b)) : [];
+  };
+  const inPack = n => !example && pack.some(p => p.item === n);
+  function drawFound() {
+    if (!q.value.trim()) {
+      found.innerHTML = `<h3 class="quick-add" id="quick-add">Quick Add:</h3><div class="shop-row" role="group" aria-labelledby="quick-add">${POPULAR.filter(n => m[n]).map(n =>
+        `<a href="#q" role="button" data-add="${esc(n)}" aria-label="Add ${esc(n)}"><span${glow(itemImg(n))}><img src="${itemImg(n)}" alt="" width="46" height="46"></span>${esc(n)}</a>`).join("")}</div>`;
+      return;
+    }
+    const list = matches();
+    found.innerHTML = list.length ? `<ul class="soft-rows">${list.map(n => `<li><button type="button" class="soft-row add-row" data-add="${esc(n)}">
+      <span class="well"${glow(itemImg(n))}><img src="${itemImg(n)}" alt="" width="46" height="46"></span><span class="text"><span class="name">${esc(n)}</span><span class="src">${inPack(n) ? "In your pack" : fmtUnit(m[n].unit) + " each"}</span></span>
+      <span class="plus${inPack(n) ? " on" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${inPack(n) ? "m6 12.5 4 4 8-9" : "M12 6v12M6 12h12"}"/></svg></span></button></li>`).join("")}</ul>`
+      : '<p class="none-found">No items match that search. Items that are not in the masterlist have no value yet, so leave them out.</p>';
+  }
+
+  function drawPack() {
+    $("pack-note").textContent = example ? "This is an example. Add an item to start your own." : pack.length ? "Enter how many of each you get." : "Search for an item or tap a popular one to add it.";
+    $("clear").hidden = example || !pack.length;
+    rowsEl.innerHTML = pack.map((p, i) => `<li class="build-row" data-i="${i}"><span class="well"><img src="${itemImg(p.item)}" alt="" width="46" height="46"></span>
+      <span class="text"><span class="name">${esc(p.item)}</span><span class="src">${fmtUnit(m[p.item].unit)} each</span></span>
+      <label class="qty"><span>Qty</span><input type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" value="${p.qty}" aria-label="How many ${esc(p.item)}"></label>
+      <strong></strong><button type="button" class="soft-btn drop" aria-label="Remove ${esc(p.item)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></li>`).join("") ||
+      '<li class="empty-pack">Nothing in here yet.</li>';
+    calc();
   }
 
   function calc() {
-    const lines = []; const unknown = [];
-    rowsEl.querySelectorAll(".brow").forEach(r => {
-      const name = r.querySelector(".b-item").value.trim();
-      const qty = num(r.querySelector(".b-qty").value);
-      const key = lower.get(name.toLowerCase());
-      const w = r.querySelector(".b-worth");
-      if (!name || !(qty >= 0)) { w.innerHTML = ""; return; }
-      const u = key ? m[key].unit : null;
-      if (!key) unknown.push(name);
-      lines.push({ item: key || name, qty, unit: u, worth: u == null ? null : u * qty });
-      w.innerHTML = u == null ? '<span class="pill amber">not in masterlist</span>' : `<span class="strong">${fmt(u * qty, 2)}</span>`;
-    });
-    const worth = lines.reduce((a, l) => a + (l.worth || 0), 0);
-    const price = num(priceEl.value);
-    const res = document.getElementById("result");
-    if (!lines.length || !(price > 0)) {
-      stats([["Pack price", price > 0 ? fmt(price, 2) : "-", "gift", ""], ["Worth at baseline", fmt(worth, 2), "gem", "pink"], ["Ratio", "-", "bars", "peach"], ["Verdict", "-", "star", ""]]);
-      res.innerHTML = `<div class="card"><p class="dim">Enter a total price and at least one item with a quantity to see how the pack compares.</p></div>`;
+    const lines = pack.map(p => ({ worth: p.qty > 0 ? m[p.item].unit * p.qty : 0 })), worth = lines.reduce((a, l) => a + l.worth, 0), price = num(priceEl.value);
+    rowsEl.querySelectorAll(".build-row").forEach((li, i) => { li.querySelector("strong").textContent = fmt(lines[i].worth, 2); });
+    const ready = worth > 0 && price > 0, ratio = worth / price, [vt, vc] = ready ? verdict({ ratio, missing: [], lines, worth, price }) : [];
+    if (!ready) {
+      $("result").innerHTML = `<p class="sum-line">${worth > 0 ? "Enter the price to see how this pack compares." : "Add an item and the price to see how the pack compares."}</p>${worth > 0 ? `<dl><div><dt>Fair price for these items</dt><dd>${fmt(worth, 2)}</dd></div></dl>` : ""}`;
       return;
     }
-    const r = { lines, worth, price, ratio: worth / price, limit: "", missing: unknown };
-    const [vt, vc] = verdict(r);
-    stats([["Pack price", fmt(price, 2), "gift", ""], ["Worth at baseline", fmt(worth, 2), "gem", "pink"], ["Ratio", r.ratio.toFixed(2) + "x", "bars", "peach"], ["Verdict", vt, "star", ""]]);
-    const pct = Math.round(Math.abs(r.ratio - 1) * 100);
-    const line = r.ratio >= 1
-      ? `You get about <strong>${pct}% more</strong> than regular packs would give you for this price.`
-      : `You get about <strong>${pct}% less</strong> than regular packs would give you for this price.`;
-    res.innerHTML = `<div class="card"><div class="card-head"><div><h2>How it compares <span class="pill ${vc}">${vt}</span></h2><p>${line} A fair price for these items is ${fmt(worth, 2)}.</p></div></div>${packDetail(r)}</div>`;
+    const pct = Math.round(Math.abs(ratio - 1) * 100), diff = worth - price;
+    $("result").innerHTML = `<p class="score-line"><strong>${ratio.toFixed(2)}x</strong> <span class="pill ${vc === "rose" ? "grey" : vc}">${vt}</span></p><p class="sum-line">${pct ? `You get about <strong>${pct}% ${diff >= 0 ? "more" : "less"}</strong> than regular packs would give you for this price.` : "You get about the same as regular packs would give you for this price."}</p>
+      <dl><div><dt>Fair price for these items</dt><dd>${fmt(worth, 2)}</dd></div><div><dt>Difference</dt><dd${diff >= 0 ? ` class="pos"` : ""}>${diff >= 0 ? "+" : "-"}${fmt(Math.abs(diff), 2)}</dd></div></dl>`;
   }
 
-  addRow("Gems", "10000"); addRow("Truegold", "60"); addRow();
-  calc();
-  document.getElementById("builder").addEventListener("input", calc);
-  document.getElementById("add").addEventListener("click", () => { addRow().querySelector(".b-item").focus(); });
-  document.getElementById("clear").addEventListener("click", () => { rowsEl.innerHTML = ""; addRow(); priceEl.value = ""; calc(); rowsEl.querySelector(".b-item").focus(); });
-  rowsEl.addEventListener("click", e => {
-    const b = e.target.closest(".b-del"); if (!b) return;
-    b.parentElement.remove(); if (!rowsEl.children.length) addRow(); calc();
+  // Adding an item clears the search and goes to its quantity; Enter there goes back to the search for the next one
+  function add(item) {
+    if (!m[item]) return;
+    if (example) { example = false; pack = []; priceEl.value = ""; }
+    let i = pack.findIndex(p => p.item === item);
+    const had = i >= 0;
+    if (!had) i = pack.push({ item, qty: 1 }) - 1;
+    q.value = "";
+    drawFound(); drawPack();
+    $("said").textContent = had ? item + " is already in your pack" : item + " added";
+    const li = rowsEl.children[i], input = li.querySelector("input");
+    li.classList.add("fresh");
+    input.focus({ preventScroll: true }); input.select();
+    li.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  }
+  const own = () => { if (example) { example = false; $("pack-note").textContent = "Enter how many of each you get."; $("clear").hidden = false; } };
+
+  q.addEventListener("input", drawFound);
+  q.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); const first = matches()[0]; if (first) add(first); }
+    if (e.key === "Escape" && q.value) { e.preventDefault(); q.value = ""; drawFound(); }
   });
+  found.addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) { e.preventDefault(); add(b.dataset.add); } });
+  found.addEventListener("keydown", e => { const a = e.key === " " && e.target.closest("a[data-add]"); if (a) { e.preventDefault(); add(a.dataset.add); } });
+  rowsEl.addEventListener("input", e => { own(); pack[+e.target.closest("li").dataset.i].qty = num(e.target.value) || 0; calc(); });
+  rowsEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); q.focus(); } });
+  rowsEl.addEventListener("click", e => {
+    const b = e.target.closest(".drop"); if (!b) return;
+    own();
+    const [gone] = pack.splice(+b.closest("li").dataset.i, 1);
+    drawPack(); drawFound();
+    $("said").textContent = gone.item + " removed";
+    (rowsEl.querySelector(".drop") || q).focus({ preventScroll: true });
+  });
+  priceEl.addEventListener("input", () => { own(); calc(); });
+  $("clear").addEventListener("click", () => { pack = []; priceEl.value = ""; drawPack(); drawFound(); q.focus(); });
+  drawFound(); drawPack();
 });
 </script></body></html>

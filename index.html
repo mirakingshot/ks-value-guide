@@ -1,83 +1,135 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"></head>
+<title>Dashboard - Mira’s KS Value Guide</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="storybook.css"></head>
 <body class="dash"><main>
-<div class="dash-top"><div class="dash-main">
-<section id="featured" aria-label="Events"></section>
-<section class="sims" id="sims" aria-label="Event simulators"></section>
-</div><aside class="about-card card"><div class="about-art" aria-hidden="true"><i class="cf c1"></i><i class="cf c2"></i><i class="cf c3"></i><i class="cf c4"></i><i class="cf c5"></i><svg viewBox="0 0 32 32"><path d="M16 3l11 8-11 18L5 11z" fill="#c2335f"/><path d="M5 11h22L16 29z" fill="#ffb3c3"/><path d="M16 3l5 8H11z" fill="#f0708f"/></svg></div><p class="about-kicker">About this guide</p><h2>What is it really worth?</h2><p>The purpose of this valuation guide is to help give a realistic reference to point to when special packs are a good deal and what items are most valuable in currency shops. The baseline value of items is determined by the most readily available and recurring packs for those items. For example, the baseline value for Truegold is determined by the value of TG in the Custom Selection recurring deal. If you are curious, the Masterlist has each item listed with its source pack associated with it.</p><p>Because item quantities in packs can vary by kingdom age, this guide likely will be off if you aren't in my kingdom range. Though, I believe it can still serve as a useful reference.</p></aside></div>
-<div class="card"><div class="card-head"><div><h2>Explore the guide</h2><p>Everything is priced from what regular packs charge.</p></div></div><div class="link-list two" id="explore"></div></div>
+<div class="board">
+<div class="board-main">
+<section class="welcome" aria-label="Welcome"><picture><source media="(max-width:640px)" srcset="images/welcome-phone.webp" width="1200" height="700"><img src="images/welcome.webp" srcset="images/welcome-small.webp 800w, images/welcome.webp 1590w" sizes="(max-width:1180px) 100vw, 950px" width="1590" height="860" alt="Mira’s KS Value Guide: a white-haired knight in a poppy field, looking out at a castle town"></picture><span class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></section>
+<section id="now" class="now" aria-labelledby="now-h"><h2 id="now-h">Active events</h2><div class="banners"></div></section>
+<section id="top-packs" class="top-packs" aria-labelledby="packs-h" hidden></section>
+<section class="card explore"><h2>Explore the guide</h2><div class="link-list two" id="explore"></div></section>
+</div>
+<div class="board-side">
+<section id="shop-strip" class="shop-strip" aria-labelledby="shops-h" hidden></section>
+<section class="card about-text"><h2>What is it really worth?</h2><p>The purpose of this valuation guide is to help give a realistic reference to point to when special packs are a good deal and what items are most valuable in currency shops. The baseline value of items is determined by the most readily available and recurring packs for those items. For example, the baseline value for Truegold is determined by the value of TG in the Custom Selection recurring deal. If you are curious, the Masterlist has each item listed with its source pack associated with it.</p><p>Because item quantities in packs can vary by kingdom age, this guide likely will be off if you aren't in my kingdom range. Though, I believe it can still serve as a useful reference.</p></section>
+</div>
+</div>
 </main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
 <script>
 header("index.html");
-const eventsP = get("events").catch(() => ({ events: [] }));
+const $ = id => document.getElementById(id), k = s => String(s || "").trim().toLowerCase();
 const safe = u => /^\s*javascript:/i.test(u) ? "#" : u;
 const ext = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : "";
-const go = t => `<span class="banner-go">${t}<i>${icon("go")}</i></span>`;
+const go = t => `<span class="slide-go">${t}${icon("go")}</span>`;
+const hour = new Date().getHours();
+document.querySelector(".page-head h1").textContent = `Good ${hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon"}, Governor`;
 
-// Event simulators: one banner per row in the events tab with a link in its "simulator" column
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+// Time until a date, e.g. "2d 14h", or "14h 27m" on the last day
+const timeLeft = to => { const n = Math.max(0, Math.floor((to - Date.now()) / 6e4)), d = Math.floor(n / 1440), h = Math.floor(n / 60) % 24; return d ? `${d}d ${h}h` : h ? `${h}h ${n % 60}m` : n + "m"; };
 const SIM_HOME = "https://mirakingshot.github.io/eventsim/";
-const SIM_DESC = "See what you would likely spend to reach your goal, and whether it is worth it.";
-const DICE = `<svg class="dice" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(-14 50 66)"><rect x="16" y="32" width="68" height="68" rx="17" fill="#fff"/><g fill="#c2335f"><circle cx="34" cy="50" r="6.5"/><circle cx="66" cy="50" r="6.5"/><circle cx="50" cy="66" r="6.5"/><circle cx="34" cy="82" r="6.5"/><circle cx="66" cy="82" r="6.5"/></g></g><g transform="rotate(16 108 50)"><rect x="82" y="24" width="52" height="52" rx="14" fill="#c2335f"/><g fill="#fff"><circle cx="96" cy="38" r="5"/><circle cx="108" cy="50" r="5"/><circle cx="120" cy="62" r="5"/></g></g></svg>`;
-const simBanner = (href, title, desc, tag, btn) => `<a class="banner sim" href="${esc(safe(href))}"${ext(href)}><span class="banner-text">${tag ? `<span class="banner-tag">${esc(tag)}</span>` : ""}<strong>${esc(title)}</strong><span class="banner-desc">${esc(desc)}</span>${go(btn)}</span>${DICE}</a>`;
-eventsP.then(({ events }) => {
-  const sims = events.filter(e => e.simulator).map((e, i) => ({ ...e, i, st: eventStatus(e) }))
-    .filter(e => e.st.state !== "past")
-    .sort((a, b) => stateRank[a.st.state] - stateRank[b.st.state] || a.i - b.i);
-  document.getElementById("sims").innerHTML = sims.length
-    ? sims.map(e => simBanner(e.simulator, e.event + " simulator", e["simulator description"] || SIM_DESC, e.st.state === "upcoming" ? eventWhen(e.st) : "", "Try the simulator")).join("")
-    : simBanner(SIM_HOME, "Event simulators", "No chance-based events are running right now. Browse every simulator here.", "", "Browse simulators");
-});
+const DICE = `<svg class="dice" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(-14 50 66)"><rect x="16" y="32" width="68" height="68" rx="17" fill="#fff"/><g fill="#c93f34"><circle cx="34" cy="50" r="6.5"/><circle cx="66" cy="50" r="6.5"/><circle cx="50" cy="66" r="6.5"/><circle cx="34" cy="82" r="6.5"/><circle cx="66" cy="82" r="6.5"/></g></g><g transform="rotate(16 108 50)"><rect x="82" y="24" width="52" height="52" rx="14" fill="#c93f34"/><g fill="#fff"><circle cx="96" cy="38" r="5"/><circle cx="108" cy="50" r="5"/><circle cx="120" cy="62" r="5"/></g></g></svg>`;
 
-// Featured events: running and upcoming ones are big banners (swipe between them when there are several), ended ones are left out
-Promise.all([get("featured").catch(() => ({ featured: [] })), eventsP, unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] }))])
-.then(([{ featured }, { events: meta }, m, { shops }, { popups }]) => {
-  const k = s => String(s || "").trim().toLowerCase(), packs = scorePacks(m, popups);
+document.getElementById("explore").innerHTML = [
+  ["event.html", "star", "Seasonal events", "Holiday events with their currency shop and packs."],
+  ["recurring.html", "repeat", "Recurring events", "Rotating events like Fantasy Theater, with their shops and packs."],
+  ["shops.html", "bag", "Permanent event shops", "What each shop token is worth."],
+  ["packs.html", "box", "Regular packs", "Every regular pack, and which ones set item values."],
+  ["finder.html", "search", "Item finder", "The best pack and shop for any item right now."],
+  ["build.html", "calc", "Pack builder", "Search and add a pack's items to see what it is worth."],
+  ["masterlist.html", "list", "Masterlist", "The dollar value of every upgrade item."]
+].map(l => bigLink(...l)).join("");
+
+Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catch(() => ({ events: [] })), unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] }))])
+.then(([{ featured }, { events }, m, { shops }, { popups }]) => {
+  const packs = scorePacks(m, popups), order = (a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i;
+  const belongs = name => x => !!name && (k(x.event) === k(name) || k(x.recurring) === k(name));
+    const daysLeft = st => {
+    if (!st || st.state !== "active" || !st.end) return "";
+    const n = Math.floor((st.end - Date.now()) / 864e5);
+    return n < 1 ? "last day" : n === 1 ? "1 day left" : n + " days left";
+  };
+
+  // Event banners: every event that is running or coming up (the Featured tab can set its title and text), then simulators
   const feats = featured.map((f, i) => {
     let ev = (f.event || "").trim();
     if (!ev) { try { ev = new URL(f.url || "", location.href).searchParams.get("e") || ""; } catch (e) {} }
-    const md = ev && meta.find(x => k(x.event) === k(ev)), mine = x => !!ev && (k(x.event) === k(ev) || k(x.recurring) === k(ev));
-    return { ...f, i, name: ev || f.title, href: safe(f.url || "popups.html"), shops: shops.filter(mine), packs: packs.filter(mine), st: md ? eventStatus(md) : null };
-  });
-  const now = feats.filter(f => !f.st || f.st.state !== "past").sort((a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i);
+    const md = ev && events.find(x => k(x.event) === k(ev)), mine = belongs(ev);
+    return { ...f, i, name: ev || f.title, href: safe(f.url || "packs.html"), shops: shops.filter(mine), packs: packs.filter(mine), st: md ? eventStatus(md) : null };
+  }).filter(f => !f.st || f.st.state !== "past").sort(order);
+  const live = events.map((e, i) => {
+    const mine = belongs(e.event), s = shops.filter(mine), p = packs.filter(mine), rec = [...s, ...p].some(x => k(x.recurring) === k(e.event));
+    return { ...e, i, name: e.event, st: eventStatus(e), shops: s, packs: p, href: s.length || p.length ? `${rec ? "recurring" : "event"}.html?e=${encodeURIComponent(e.event)}` : "" };
+  }).filter(e => e.st.state !== "past").sort(order);
+  const sims = live.filter(e => e.simulator);
+  const shownEvents = [...feats, ...live.filter(e => !feats.some(f => k(f.name) === k(e.name))).map(e => ({ ...e, title: e.name, description: "", href: e.href || (e.simulator ? safe(e.simulator) : "") }))].sort(order);
 
   // Without a description in the sheet, point at the event's best buy
   const about = f => {
     if (f.description) return f.description;
+    if (!f.shops.length && !f.packs.length && f["simulator description"]) return f["simulator description"];
     const s = f.shops[0], top = s && shopData(m, s).order[0], p = [...f.packs].sort((a, b) => b.ratio - a.ratio)[0];
     return top && top.rank ? `Best buy in the ${s.name}: ${top.item}.` : p ? `Best pack: ${p.name}, worth ${p.ratio.toFixed(2)}x its price.` : "See what is worth buying.";
   };
-  const left = f => {
-    if (!f.st || f.st.state !== "active" || !f.st.end) return "";
-    const n = Math.floor((f.st.end - Date.now()) / 864e5);
-    return `<span class="burst"><svg viewBox="0 0 100 100" aria-hidden="true"><g><rect x="15" y="15" width="70" height="70" rx="20"/><rect x="15" y="15" width="70" height="70" rx="20" transform="rotate(30 50 50)"/><rect x="15" y="15" width="70" height="70" rx="20" transform="rotate(60 50 50)"/></g></svg><span>${n < 1 ? "<b>Last</b>day" : `<b>${n}</b>${n === 1 ? "day" : "days"}<br>left`}</span></span>`;
+  // An event's simulator, when it has one, is a second button on its tile
+  const simOf = f => { const e = sims.find(e => k(e.name) === k(f.name)), url = e ? safe(e.simulator) : ""; return url && url !== f.href ? `<a class="sim-btn" href="${esc(url)}"${ext(url)} aria-label="${esc(e.event)} simulator">${icon("game")}<span class="lab"><span>Simulator</span></span></a>` : ""; };
+  // The whole tile opens the event. The link lies over the tile, so a second button can sit on top of it
+  const tile = (cls, href, name, inner, photo) => `<div class="slide ${cls}"${photo ? ` style="--scene:url(${photo})"` : ""}>${href ? `<a class="tile-link" href="${esc(href)}"${ext(href)} aria-label="${esc(name)}"></a>` : ""}${inner}</div>`;
+  const slide = (cls, href, tag, title, desc, btn, art, sim = "") => {
+    const inner = `<span class="slide-text">${tag ? `<span class="slide-tag">${esc(tag)}</span>` : ""}<strong>${esc(title)}</strong><span class="slide-desc">${esc(desc)}</span>${href || sim ? `<span class="slide-btns">${href ? go(btn) : ""}${sim}</span>` : ""}</span>${art}`;
+    return tile(cls, href, title, inner);
   };
-  const banner = f => {
-    const tag = f.st ? eventWhen(f.st) : f.badge, pics = [...eventPics(f, m), "images/idk.png"].slice(0, 3);
-    return `<a class="banner" href="${esc(f.href)}"${ext(f.href)}><span class="banner-text">${tag ? `<span class="banner-tag">${esc(tag)}</span>` : ""}<strong>${esc(f.title)}</strong><span class="banner-desc">${esc(about(f))}</span>${go("See what it’s worth")}</span>
-      <span class="banner-art" aria-hidden="true">${pics.map(p => `<img src="${p}" alt="">`).join("")}</span>${left(f)}</a>`;
+  // An event with a shop: the night market on top, and a bar with the three items that give the most for its tokens
+  const market = f => {
+    const seen = new Set(), best = f.shops.flatMap(s => shopData(m, s).order).filter(r => r.pct != null).sort((a, b) => b.pct - a.pct).filter(r => !seen.has(k(r.item)) && seen.add(k(r.item))).slice(0, 3);
+    const st = f.st, on = !st || st.state === "active", to = st && (on ? st.end : st.start);
+    const photo = EVENT_SCENES[k(f.name)];
+    const inner = `<span class="market${photo ? " photo" : ""}">${photo ? `<img class="scene-pic" src="${photo}" alt="">` : eventScene(f.name, eventPics(f, m)[0])}<span class="slide-text"><strong>${esc(f.title)}</strong><span class="slide-desc">${esc(about(f))}</span>${to ? `<span class="ends">${CLOCK}<span>${on ? "" : "Starts in "}<b data-to="${+to}">${timeLeft(to)}</b>${on ? " left" : ""}</span></span>` : ""}</span></span>
+      <span class="rewards">${best.length ? `${icon("gift")}<span class="rewards-best"><span class="rewards-name">Top value</span><span class="rewards-pics">${best.map(r => `<img src="${itemImg(r.item)}" alt="${esc(r.item)}" title="${esc(r.item)}" width="28" height="28">`).join("")}</span></span>` : ""}<span class="rewards-btns"><a class="shop-btn" href="${esc(f.href)}"${ext(f.href)} tabindex="-1" aria-hidden="true">${icon("bag")}<span class="lab"><span>Shop</span></span></a>${simOf(f)}</span></span>`;
+    return tile("event has-shop", f.href, f.title + " shop", inner, photo);
   };
-  const el = document.getElementById("featured");
-  el.innerHTML = now.length
-    ? `<div class="banners">${now.map(banner).join("")}</div>${now.length > 1 ? `<div class="dots">${now.map((f, i) => `<button type="button" aria-label="Show ${esc(f.title)}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : ""}`
-    : '<div class="card"><h2>No events running right now</h2><p class="dim">Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p></div>';
-  const strip = el.querySelector(".banners"), dots = [...el.querySelectorAll(".dots button")];
-  if (dots.length) {
-    const step = () => strip.children[1].offsetLeft - strip.children[0].offsetLeft;
-    dots.forEach((d, i) => d.addEventListener("click", () => strip.scrollTo({ left: i * step(), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" })));
-    strip.addEventListener("scroll", () => { const n = Math.round(strip.scrollLeft / step()); dots.forEach((d, i) => i === n ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")); }, { passive: true });
+  const when = st => [eventWhen(st), daysLeft(st)].filter(Boolean).join(", ");
+  const starting = f => f.st && f.st.state === "upcoming", later = shownEvents.filter(starting).length;
+  $("now-h").textContent = later && later === shownEvents.length ? "Coming up" : later ? "Active and upcoming events" : "Active events";
+  $("now").querySelector(".banners").innerHTML =
+    (shownEvents.map(f => f.shops.length ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
+      `<span class="slide-art" aria-hidden="true">${[...eventPics(f, m), "images/idk.png"].slice(0, 3).map(p => `<img src="${p}" alt="">`).join("")}</span>`, simOf(f))).join("") ||
+      '<p class="now-empty">No events running right now. Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p>') +
+    (sims.length ? "" : slide("sim", SIM_HOME, "", "Event simulators", "See what you would likely spend on chance-based events.", "Browse simulators", DICE)) +
+    // An odd number of tiles gets a "coming soon" one, so there is never a gap or a lone wide tile
+    ((shownEvents.length + !sims.length) % 2 ? '<div class="slide soon"><span class="slide-text"><strong>Coming soon</strong><span class="slide-desc">The next event will show up here.</span></span></div>' : "");
+  // The item pictures sit above the tile's link so their names show on hover; a click on one still opens the event
+  $("now").addEventListener("click", e => { if (e.target.closest(".rewards-pics")) e.target.closest(".slide").querySelector(".tile-link")?.click(); });
+  // Shop and Simulator are icons that open up to show their name. An opened one stays open until the mouse leaves the pair, so nothing slides out from under it
+  $("now").querySelectorAll(".rewards-btns").forEach(g => {
+    g.addEventListener("mouseover", e => e.target.closest(".shop-btn,.sim-btn")?.classList.add("open"));
+    g.addEventListener("mouseleave", () => g.querySelectorAll(".open").forEach(b => b.classList.remove("open")));
+  });
+  setInterval(() => document.querySelectorAll("[data-to]").forEach(b => (b.textContent = timeLeft(+b.dataset.to))), 30000);
+
+  // Picture cards: the best pop-up pack from each event, running events first, each with a different picture when it can
+  const on = f => live.some(e => e.st.state === "active" && f.variants.some(belongs(e.name)));
+  const fams = packFamilies(packs, true).filter(f => f.best >= 1).map(packExtras).sort((a, b) => on(b) - on(a) || b.best - a.best)
+    .filter((f, i, all) => { const ev = k(f.top.event || f.top.recurring); return !ev || all.findIndex(x => k(x.top.event || x.top.recurring) === ev) === i; }).slice(0, 4);
+  // An event's packs are on that event's page
+  const packHref = p => p.recurring ? "recurring.html?e=" + encodeURIComponent(p.recurring) : p.event ? "event.html?e=" + encodeURIComponent(p.event) : "packs.html";
+  const shown = new Set();
+  const cardPic = f => { const own = [...new Set(f.top.lines.concat(f.variants.flatMap(v => v.lines)).map(l => itemImg(l.item, true)).filter(Boolean))], p = [...f.pics.filter(x => !/idk/.test(x)), ...own].find(x => !shown.has(x)) || own[0] || f.pics[0]; shown.add(p); return p; };
+  if (fams.length) {
+    $("top-packs").innerHTML = `<div class="row-head"><h2 id="packs-h">Best event packs</h2></div>
+      <ul class="pack-cards">${fams.map(f => `<li><a class="pack-card" href="${esc(packHref(f.top))}"><span class="worth${f.best >= 1.5 ? " good" : ""}">${f.best.toFixed(2)}x</span><img src="${cardPic(f)}" alt="" width="96" height="96"><strong>${esc(f.name)}</strong><span>${on(f) ? "On now, " : ""}${esc(f.top.event || f.top.recurring || "Pop-up pack")}</span></a></li>`).join("")}</ul>`;
+    $("top-packs").hidden = false;
   }
-  document.getElementById("explore").innerHTML = [
-    ["event.html", "star", "Seasonal events", "Holiday events with their currency shop and packs."],
-    ["recurring.html", "repeat", "Recurring events", "Rotating events like Fantasy Theater, with their shops and packs."],
-    ["shops.html", "bag", "Permanent event shops", "What each shop token is worth."],
-    ["popups.html", "gift", "Pop-up packs", "Every special pack versus regular prices."],
-    ["packs.html", "box", "Regular packs", "Every regular pack, and which ones set item values."],
-    ["finder.html", "search", "Item finder", "The best pack and shop for any item right now."],
-    ["build.html", "calc", "Pack builder", "Check any pack by typing in its items and price."],
-    ["masterlist.html", "list", "Masterlist", "The dollar value of every upgrade item."]
-  ].map(l => bigLink(...l)).join("");
+
+  // Permanent shops: token icon, name and best buy
+  const perm = shops.filter(s => !s.event && !s.recurring), data = perm.map(s => shopData(m, s)), faces = shopFaces(data);
+  if (perm.length) {
+    $("shop-strip").innerHTML = `<div class="row-head"><h2 id="shops-h">Permanent event shops</h2><a href="shops.html">See all</a></div>
+      <div class="shop-row">${perm.map((s, i) => { const top = data[i].order[0]; return `<a href="shops.html#${slug(s.name)}"><span><img src="${faces[i]}" alt="" width="46" height="46"></span><b>${esc(s.name)}${top && top.rank ? `<small>Best buy: ${esc(top.item)}</small>` : ""}</b></a>`; }).join("")}</div>`;
+    $("shop-strip").hidden = false;
+  }
+  clearSkeleton();
 });
 </script></body></html>
