@@ -236,6 +236,9 @@
 .t3.story #search-btn[aria-expanded=true]::after{color:#fff}
 .t3.story #search-btn:active{transform:none}
 }
+/* My other projects: under its own heading in the phone menu, alone at the foot of the side nav on a computer */
+@media(max-width:860px){.t3.story .side nav a.ext{margin-left:0;font-size:inherit}}
+@media(min-width:861px){.nav-group:last-child{display:contents}.nav-group:last-child p{display:none}}
 @media(min-width:861px) and (max-height:700px){.t3.story .brand{padding-bottom:6px}.t3.story .side nav a{padding-block:7px}.nav-group{margin-top:8px}}
 @media(max-width:1180px){
 .board{grid-template-columns:minmax(0,1fr)}
@@ -253,7 +256,7 @@
 .story::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(253,247,243,.8)}
 .t3.dash .page-head{margin:10px 0 16px}
 .t3.dash .page-head h1{font-size:1.55rem}
-.board{gap:20px}
+.board{gap:20px}.shop-strip{order:2}.top-packs{order:3}
 }
 @media(max-width:640px){
 /* Phones: the painting stays put behind the buttons and the page is a sheet that slides up over it */

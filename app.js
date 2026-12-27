@@ -206,7 +206,7 @@ function header(active) {
   document.body.insertAdjacentHTML("afterbegin",
     `<aside class="side"><div class="brand">${logo}<span>Mira’s KS<small>Value Guide</small></span></div>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${icon("menu")}</button>
-    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${link("https://mirakingshot.github.io/", "My other projects")}</nav>
+    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${group("Other", [["https://mirakingshot.github.io/", "My other projects"]])}</nav>
     <p class="tagline">built on #1584 pack data</p></aside>`);
   // Phones show the painting behind the page (.peek); wider screens show it in the title banner
   const petals = `<span class="petals" aria-hidden="true">${"<i></i>".repeat(6)}</span>`;
