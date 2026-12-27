@@ -96,13 +96,26 @@
 /* With a painted picture: tall enough to show its subject whole. On narrow tiles it is framed on the subject, and the best buy is left to the bar */
 .market.photo{--veil:rgba(44,56,124,.5);flex:1 0 auto;box-sizing:border-box;min-height:165px}.scene-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 78%}
 @container(min-width:481px){.market.photo{aspect-ratio:3.6}}
-@container(max-width:480px){.market.photo{min-height:186px;align-items:flex-start}.scene-pic{object-position:73% 50%}.photo .slide-desc{display:none}.photo .slide-text{max-width:none!important}.photo .ends{margin-top:12px}}
+@container(max-width:480px){.market.photo{min-height:186px;align-items:flex-start}.scene-pic{object-position:79% 50%}.scene-pic[src*=finders]{object-position:93% 50%}.scene-pic[src*=buccaneer]{object-position:75% 50%}.scene-pic[src*=blizzard]{object-position:70% 50%}.scene-pic[src*=adventure]{object-position:98% 50%}.scene-pic[src*=fantasy]{object-position:50% 50%}.scene-pic[src*=icefire]{object-position:88% 50%}.photo .slide-text{max-width:none!important}.photo .ends{margin-top:12px}}
 .has-shop .slide-text{z-index:1;max-width:58%;pointer-events:none}.has-shop .slide-text>*{text-shadow:0 1px 8px rgba(40,48,100,.45)}
 /* Icy glass: the snow behind shows through, with a rim kept faint so the title leads */
 .has-shop .ends{position:relative;display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px 7px 11px;border-radius:99px;color:#fff;font-size:.84rem;font-weight:600;line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px rgba(30,42,104,.7);
   background:linear-gradient(145deg,rgba(226,243,255,.24),rgba(190,218,255,.12) 55%,rgba(214,236,255,.18));
   box-shadow:inset 0 0 0 1px rgba(232,246,255,.3),inset 0 1px 1px rgba(255,255,255,.4),0 3px 10px rgba(28,40,100,.16);
   -webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(.88);backdrop-filter:blur(7px) saturate(1.5) brightness(.88)}
+/* A tile with a painted picture takes one dark color from it (--name) for the title, time, label and buttons, and a pale tint of it (--pale) for the title's edge and glow. Add a line here for a picture that should not be navy */
+.has-shop:has(.photo){--name:#35417a;--pale:#e4e8ff;--plum:var(--name);--plum-on:color-mix(in srgb,var(--name) 82%,#000)}
+.has-shop:has([src*=alchemy]){--name:#5a2b82;--pale:#f9e3fd}
+.has-shop:has([src*=finders]){--name:#6e3f2a;--pale:#fff3e2}
+.has-shop:has([src*=fantasy]){--name:#7a2d5c;--pale:#ffe8f4}
+.has-shop:has([src*=buccaneer],[src*=blizzard],[src*=icefire]){--pale:#dfeeff}
+.has-shop:has(.photo) .rewards{color:var(--name)}
+.has-shop .photo .slide-desc{display:none}.has-shop .photo strong{max-width:6em;font:800 1.66rem/1.08 Nunito,Outfit,sans-serif;letter-spacing:.005em}
+/* Winter of Plenty still has a dark sky, so it keeps white lettering */
+.has-shop:not(:has([src*=winter])) .photo{--sky:#dfe6fb;--veil:transparent}
+.has-shop:not(:has([src*=winter])) .photo .slide-text>*{color:var(--name);text-shadow:0 0 8px var(--pale),0 0 18px var(--pale),0 0 28px var(--pale)}
+.has-shop:not(:has([src*=winter])) .photo strong{-webkit-text-stroke:3.5px var(--pale);paint-order:stroke fill;stroke-linejoin:round}
+.has-shop:not(:has([src*=winter])) .photo .slide-text .ends{text-shadow:none;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 10px rgba(80,50,70,.08);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .ends b{font-weight:inherit;font-variant-numeric:tabular-nums}.dash .ends>svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1}
 .dash :where(.ends,.rewards)>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--plum);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* The bar is see-through white over the calm lower left of the event's own picture (or its sky), so it suits any colors. The glass is its own layer: on the bar itself it would trap the buttons under the tile's link */
@@ -115,7 +128,7 @@
 .sim-btn{position:relative;z-index:2;background:rgba(255,255,255,.7);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum);text-decoration:none}
 .slide-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:13px}.slide-btns .slide-go{margin-top:0}.slide-btns .sim-btn{padding:8px 15px;box-shadow:none}
 .tile-link{position:absolute;inset:0;z-index:1;border-radius:inherit}.tile-link:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}.sim-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(hover:hover){.has-shop:hover:not(:has(.sim-btn:hover)) .shop-btn{background:#35417a}.sim-btn:hover{background:var(--plum);color:#fff}}
+@media(hover:hover){.has-shop:hover:not(:has(.sim-btn:hover)) .shop-btn{background:var(--plum-on,#35417a)}.sim-btn:hover{background:var(--plum);color:#fff}}
 /* With a mouse, Shop and Simulator are round icons that widen to show their name. Touch screens have no hover, so they show the names */
 :is(.shop-btn,.sim-btn) svg{display:none;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .shop-btn{position:relative;z-index:2;text-decoration:none}.rewards .shop-btn:hover{color:#fff}

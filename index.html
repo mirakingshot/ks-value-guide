@@ -81,20 +81,22 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
     const inner = `<span class="slide-text">${tag ? `<span class="slide-tag">${esc(tag)}</span>` : ""}<strong>${esc(title)}</strong><span class="slide-desc">${esc(desc)}</span>${href || sim ? `<span class="slide-btns">${href ? go(btn) : ""}${sim}</span>` : ""}</span>${art}`;
     return tile(cls, href, title, inner);
   };
-  // An event with a shop: the night market on top, and a bar with the three items that give the most for its tokens
+  // An event with a shop or its own picture: the picture (or a drawn night market) on top, and a bar with the three items that give the most for its tokens
   const market = f => {
-    const seen = new Set(), best = f.shops.flatMap(s => shopData(m, s).order).filter(r => r.pct != null).sort((a, b) => b.pct - a.pct).filter(r => !seen.has(k(r.item)) && seen.add(k(r.item))).slice(0, 3);
+    // Without a shop, the bar shows what is worth the most in its best pack
+    const top = [...f.packs].sort((a, b) => b.ratio - a.ratio)[0], rows = f.shops.length ? f.shops.flatMap(s => shopData(m, s).order).filter(r => r.pct != null).sort((a, b) => b.pct - a.pct) : top ? top.lines.filter(l => l.worth).sort((a, b) => b.worth - a.worth) : [];
+    const seen = new Set(), best = rows.filter(r => !seen.has(k(r.item)) && seen.add(k(r.item))).slice(0, 3);
     const st = f.st, on = !st || st.state === "active", to = st && (on ? st.end : st.start);
-    const photo = EVENT_SCENES[k(f.name)];
+    const photo = EVENT_SCENES[k(f.name)], [label, sign] = f.shops.length ? ["Shop", "bag"] : f.packs.length ? ["Packs", "box"] : ["Simulator", "game"];
     const inner = `<span class="market${photo ? " photo" : ""}">${photo ? `<img class="scene-pic" src="${photo}" alt="">` : eventScene(f.name, eventPics(f, m)[0])}<span class="slide-text"><strong>${esc(f.title)}</strong><span class="slide-desc">${esc(about(f))}</span>${to ? `<span class="ends">${CLOCK}<span>${on ? "" : "Starts in "}<b data-to="${+to}">${timeLeft(to)}</b>${on ? " left" : ""}</span></span>` : ""}</span></span>
-      <span class="rewards">${best.length ? `${icon("gift")}<span class="rewards-best"><span class="rewards-name">Top value</span><span class="rewards-pics">${best.map(r => `<img src="${itemImg(r.item)}" alt="${esc(r.item)}" title="${esc(r.item)}" width="28" height="28">`).join("")}</span></span>` : ""}<span class="rewards-btns"><a class="shop-btn" href="${esc(f.href)}"${ext(f.href)} tabindex="-1" aria-hidden="true">${icon("bag")}<span class="lab"><span>Shop</span></span></a>${simOf(f)}</span></span>`;
-    return tile("event has-shop", f.href, f.title + " shop", inner, photo);
+      <span class="rewards">${best.length ? `${icon("gift")}<span class="rewards-best"><span class="rewards-name">${f.shops.length ? "Top value" : "Best pack"}</span><span class="rewards-pics">${best.map(r => `<img src="${itemImg(r.item)}" alt="${esc(r.item)}" title="${esc(r.item)}" width="28" height="28">`).join("")}</span></span>` : ""}<span class="rewards-btns"><a class="shop-btn" href="${esc(f.href)}"${ext(f.href)} tabindex="-1" aria-hidden="true">${icon(sign)}<span class="lab"><span>${label}</span></span></a>${simOf(f)}</span></span>`;
+    return tile("event has-shop", f.href, `${f.title} ${label.toLowerCase()}`, inner, photo);
   };
   const when = st => [eventWhen(st), daysLeft(st)].filter(Boolean).join(", ");
   const starting = f => f.st && f.st.state === "upcoming", later = shownEvents.filter(starting).length;
   $("now-h").textContent = later && later === shownEvents.length ? "Coming up" : later ? "Active and upcoming events" : "Active events";
   $("now").querySelector(".banners").innerHTML =
-    (shownEvents.map(f => f.shops.length ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
+    (shownEvents.map(f => f.shops.length || EVENT_SCENES[k(f.name)] ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
       `<span class="slide-art" aria-hidden="true">${[...eventPics(f, m), "images/idk.png"].slice(0, 3).map(p => `<img src="${p}" alt="">`).join("")}</span>`, simOf(f))).join("") ||
       '<p class="now-empty">No events running right now. Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p>') +
     (sims.length ? "" : slide("sim", SIM_HOME, "", "Event simulators", "See what you would likely spend on chance-based events.", "Browse simulators", DICE)) +

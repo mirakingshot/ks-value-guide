@@ -1,5 +1,5 @@
 /* Theme: a castle at pink dusk with lanterns on the water. Deep plum and blush, with rose accents */
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Outfit:wght@400;500;600;700&display=swap");
 :root{--ink:#2d1b38;--title:#2d1b38;--mute:#705a74;--line:#f1dbe2;--head:#f9e6eb;--hover:#fff5f7;--violet:#c2335f;
   --panel:#fceff2;--plum:#2a1c40;--plum-d:#130e22;--accent:#c2335f;--grape:#8d5cbc;--ember:#f28a52;--green:#35b389;--butter:#ffb3c3;
   --accent-s:#ffdbe4;--grape-s:#eee3f8;--ember-s:#ffe6d6;--green-s:#d9f3e9;--butter-s:#fdf0cc;

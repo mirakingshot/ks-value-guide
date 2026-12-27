@@ -531,7 +531,16 @@ function shopCard(el, m, s) {
 // Events with their own picture, such as their token; add a line here (lowercase name) for a new one
 const EVENT_IMAGES = { "winter of plenty": "images/wintertoken.png", "harvest festival": "images/feastbag.png" };
 // Wide pictures for an event's dashboard tile, about 3 times as wide as tall with the subject on the right and a calm left side; without one the tile shows a drawn market stall
-const EVENT_SCENES = { "winter of plenty": "images/event-winter-of-plenty.webp" };
+const EVENT_SCENES = {
+  "winter of plenty": "images/event-winter-of-plenty.webp",
+  "finders fortune": "images/event-finders-fortune.webp",
+  "alchemy junction": "images/event-alchemy-junction.webp",
+  "buccaneer bounty": "images/event-buccaneer-bounty.webp",
+  "blizzard brawl": "images/event-blizzard-brawl.webp",
+  "adventure stall": "images/event-adventure-stall.webp",
+  "fantasy theater": "images/event-fantasy-theater.webp",
+  "icefire showdown": "images/event-icefire-showdown.webp"
+};
 // Pictures that stand for an event {name, shops, packs}: its own picture, then its best shop items, then the top items of its best packs
 function eventPics(e, m) {
   const items = [...e.shops.flatMap(s => shopData(m, s).order), ...[...e.packs].sort((a, b) => b.ratio - a.ratio).flatMap(p => [...p.lines].sort((a, b) => (b.worth || 0) - (a.worth || 0)))];
