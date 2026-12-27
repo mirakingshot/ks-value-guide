@@ -6,17 +6,18 @@
 <section class="welcome" aria-label="Welcome"><picture><source media="(max-width:640px)" srcset="images/welcome-phone.webp" width="1200" height="700"><img src="images/welcome.webp" srcset="images/welcome-small.webp 800w, images/welcome.webp 1590w" sizes="(max-width:1180px) 100vw, 950px" width="1590" height="860" alt="Mira’s KS Value Guide: a white-haired knight in a poppy field, looking out at a castle town"></picture><span class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></section>
 <section id="now" class="now" aria-labelledby="now-h"><h2 id="now-h">Active events</h2><div class="banners"></div></section>
 <section id="top-packs" class="top-packs" aria-labelledby="packs-h" hidden></section>
-<section class="card explore"><h2>Explore the guide</h2><div class="link-list two" id="explore"></div></section>
 </div>
 <div class="board-side">
 <section id="shop-strip" class="shop-strip" aria-labelledby="shops-h" hidden></section>
 <section class="card about-text"><h2>What is it really worth?</h2><p>The purpose of this valuation guide is to help give a realistic reference to point to when special packs are a good deal and what items are most valuable in currency shops. The baseline value of items is determined by the most readily available and recurring packs for those items. For example, the baseline value for Truegold is determined by the value of TG in the Custom Selection recurring deal. If you are curious, the Masterlist has each item listed with its source pack associated with it.</p><p>Because item quantities in packs can vary by kingdom age, this guide likely will be off if you aren't in my kingdom range. Though, I believe it can still serve as a useful reference.</p></section>
 </div>
+<section class="card explore"><h2>Explore the guide</h2><div class="link-list two" id="explore"></div></section>
 </div>
 </main>
 <script src="config.js"></script>
 <script src="values.js"></script>
 <script src="app.js"></script>
+<script src="welcome.js"></script>
 <script>
 header("index.html");
 const $ = id => document.getElementById(id), k = s => String(s || "").trim().toLowerCase();
@@ -82,26 +83,28 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
     return tile(cls, href, title, inner);
   };
   // An event with a shop or its own picture: the picture (or a drawn night market) on top, and a bar with the three items that give the most for its tokens
+  const half = f => HALF_EVENTS.includes(k(f.name));
   const market = f => {
     // Without a shop, the bar shows what is worth the most in its best pack
     const top = [...f.packs].sort((a, b) => b.ratio - a.ratio)[0], rows = f.shops.length ? f.shops.flatMap(s => shopData(m, s).order).filter(r => r.pct != null).sort((a, b) => b.pct - a.pct) : top ? top.lines.filter(l => l.worth).sort((a, b) => b.worth - a.worth) : [];
     const seen = new Set(), best = rows.filter(r => !seen.has(k(r.item)) && seen.add(k(r.item))).slice(0, 3);
     const st = f.st, on = !st || st.state === "active", to = st && (on ? st.end : st.start);
     const photo = EVENT_SCENES[k(f.name)], [label, sign] = f.shops.length ? ["Shop", "bag"] : f.packs.length ? ["Packs", "box"] : ["Simulator", "game"];
-    const inner = `<span class="market${photo ? " photo" : ""}">${photo ? `<img class="scene-pic" src="${photo}" alt="">` : eventScene(f.name, eventPics(f, m)[0])}<span class="slide-text"><strong>${esc(f.title)}</strong><span class="slide-desc">${esc(about(f))}</span>${to ? `<span class="ends">${CLOCK}<span>${on ? "" : "Starts in "}<b data-to="${+to}">${timeLeft(to)}</b>${on ? " left" : ""}</span></span>` : ""}</span></span>
+    const inner = `<span class="market${photo ? " photo" : ""}">${photo ? `<img class="scene-pic"${half(f) ? ` srcset="${[300, 450, 640, 900].map(w => `${photo.replace(".webp", `-${w}.webp`)} ${w}w`).join(", ")}" sizes="300px"` : ""} src="${photo}" alt="">` : eventScene(f.name, eventPics(f, m)[0])}<span class="slide-text"><strong>${esc(f.title)}</strong><span class="slide-desc">${esc(about(f))}</span>${to ? `<span class="ends">${CLOCK}<span>${on ? "" : "Starts in "}<b data-to="${+to}">${timeLeft(to)}</b>${on ? " left" : ""}</span></span>` : ""}</span></span>
       <span class="rewards">${best.length ? `${icon("gift")}<span class="rewards-best"><span class="rewards-name">${f.shops.length ? "Top value" : "Best pack"}</span><span class="rewards-pics">${best.map(r => `<img src="${itemImg(r.item)}" alt="${esc(r.item)}" title="${esc(r.item)}" width="28" height="28">`).join("")}</span></span>` : ""}<span class="rewards-btns"><a class="shop-btn" href="${esc(f.href)}"${ext(f.href)} tabindex="-1" aria-hidden="true">${icon(sign)}<span class="lab"><span>${label}</span></span></a>${simOf(f)}</span></span>`;
-    return tile("event has-shop", f.href, `${f.title} ${label.toLowerCase()}`, inner, photo);
+    return tile("event has-shop" + (half(f) ? " half" : ""), f.href, `${f.title} ${label.toLowerCase()}`, inner, photo);
   };
   const when = st => [eventWhen(st), daysLeft(st)].filter(Boolean).join(", ");
   const starting = f => f.st && f.st.state === "upcoming", later = shownEvents.filter(starting).length;
   $("now-h").textContent = later && later === shownEvents.length ? "Coming up" : later ? "Active and upcoming events" : "Active events";
+  // Rows are four quarters wide: a tile takes two and a half-size one takes one. "Coming soon" fills what is left of the last row, so there is never a gap or a lone wide tile
+  const halves = shownEvents.filter(half), left = (4 - (2 * (shownEvents.length + !sims.length) - halves.length) % 4) % 4;
   $("now").querySelector(".banners").innerHTML =
-    (shownEvents.map(f => f.shops.length || EVENT_SCENES[k(f.name)] ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
+    ([...shownEvents.filter(f => !half(f)), ...halves].map(f => f.shops.length || EVENT_SCENES[k(f.name)] ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
       `<span class="slide-art" aria-hidden="true">${[...eventPics(f, m), "images/idk.png"].slice(0, 3).map(p => `<img src="${p}" alt="">`).join("")}</span>`, simOf(f))).join("") ||
       '<p class="now-empty">No events running right now. Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p>') +
     (sims.length ? "" : slide("sim", SIM_HOME, "", "Event simulators", "See what you would likely spend on chance-based events.", "Browse simulators", DICE)) +
-    // An odd number of tiles gets a "coming soon" one, so there is never a gap or a lone wide tile
-    ((shownEvents.length + !sims.length) % 2 ? '<div class="slide soon"><span class="slide-text"><strong>Coming soon</strong><span class="slide-desc">The next event will show up here.</span></span></div>' : "");
+    (left ? `<div class="slide soon left-${left}"><span class="slide-text"><strong>Coming soon</strong><span class="slide-desc">The next event will show up here.</span></span></div>` : "");
   // The item pictures sit above the tile's link so their names show on hover; a click on one still opens the event
   $("now").addEventListener("click", e => { if (e.target.closest(".rewards-pics")) e.target.closest(".slide").querySelector(".tile-link")?.click(); });
   // Shop and Simulator are icons that open up to show their name. An opened one stays open until the mouse leaves the pair, so nothing slides out from under it

@@ -539,8 +539,11 @@ const EVENT_SCENES = {
   "blizzard brawl": "images/event-blizzard-brawl.webp",
   "adventure stall": "images/event-adventure-stall.webp",
   "fantasy theater": "images/event-fantasy-theater.webp",
-  "icefire showdown": "images/event-icefire-showdown.webp"
+  "icefire showdown": "images/event-icefire-showdown.webp",
+  "treasure cove": "images/event-treasure-cove.webp"
 };
+// Minor events (lowercase name) get a half-width tile after the others. Their picture is 3:2, with the subject at the lower right, and has copies 300, 450, 640 and 900 wide (event-<name>-300.webp) because a browser shrinking the big one that far leaves jagged outlines
+const HALF_EVENTS = ["treasure cove"];
 // Pictures that stand for an event {name, shops, packs}: its own picture, then its best shop items, then the top items of its best packs
 function eventPics(e, m) {
   const items = [...e.shops.flatMap(s => shopData(m, s).order), ...[...e.packs].sort((a, b) => b.ratio - a.ratio).flatMap(p => [...p.lines].sort((a, b) => (b.worth || 0) - (a.worth || 0)))];

@@ -77,8 +77,8 @@
 .welcome{position:relative;overflow:hidden;border-radius:30px;box-shadow:0 16px 38px rgba(84,64,104,.2)}
 .welcome img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:50% 35%}
 
-/* Event tiles: two across where they fit, else stacked. An odd number gets a "coming soon" tile */
-.now{container:now/inline-size}.banners{display:grid;gap:16px;overflow:visible!important}@container now (min-width:676px){.banners{grid-template-columns:1fr 1fr}}
+/* Event tiles: two across where they fit, else stacked. A half-size one takes half of that, and "coming soon" fills what is left of the last row */
+.now{container:now/inline-size}.banners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;overflow:visible!important}.banners>*{grid-column:span 2}.banners>:is(.half,.left-1,.left-3){grid-column:span 1}@container now (min-width:676px){.banners{grid-template-columns:repeat(4,minmax(0,1fr))}.banners>.left-3{grid-column:span 3}}
 .now-empty{grid-column:1/-1}
 .slide{position:relative;box-sizing:border-box;min-height:214px;display:flex;align-items:center;padding:20px 22px;overflow:hidden;border-radius:26px;color:#fff;text-decoration:none;box-shadow:var(--lift);background:linear-gradient(100deg,var(--t1) 22%,var(--t2) 58%,var(--t3)),url(images/banner-scene.webp) center/cover}
 .slide:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -144,6 +144,17 @@
 .has-shop{container-type:inline-size}
 @container(max-width:480px){.dash .rewards:has(.sim-btn)>svg{display:none}.rewards:has(.sim-btn){padding:7px 12px 7px 18px}.rewards:has(.sim-btn) .rewards-best{flex-direction:column;align-items:flex-start;gap:2px}.rewards:has(.sim-btn) .rewards-name{font-size:.72rem;line-height:1.2}.rewards:has(.sim-btn) .rewards-pics img{width:25px;height:25px}}
 @media(max-width:350px){.dash .rewards>svg{display:none}.rewards{gap:7px;padding-left:16px;font-size:.86rem}.rewards-pics{gap:6px}.shop-btn,.sim-btn{padding:6px 11px;font-size:.8rem}.rewards-btns{gap:6px}.rewards:has(.sim-btn){padding:7px 10px 7px 14px}.rewards-best+.rewards-btns{padding-left:10px}}
+/* Half-size tile: the time sits at the foot of the picture, right above the bar. Under 250px wide it keeps only the pictures and a round button there */
+.half .market{align-items:flex-start}.half .scene-pic{object-position:100% 60%}.half .slide-text{position:static}.half .slide-text strong{position:relative}.half .rewards{padding-left:15px}
+.has-shop.half .photo strong{font-size:1.5rem}.has-shop.half .photo .slide-text .ends{position:absolute;left:12px;bottom:9px;margin:0;padding:5px 11px 5px 9px;gap:5px;font-size:.78rem;background:rgba(255,255,255,.72)}
+@container(max-width:250px){
+.half .market.photo{min-height:140px;padding:12px 13px}.half .scene-pic{object-position:88% 100%}
+.has-shop.half .photo strong{font-size:1.16rem;-webkit-text-stroke-width:3px}.has-shop.half .photo .slide-text .ends{left:8px;bottom:7px;padding:3px 9px 3px 7px;gap:4px;font-size:.72rem}.dash .half .ends>svg{width:13px;height:13px}
+.half .rewards>svg,.half .rewards-name{display:none}.half .rewards{gap:6px;padding:8px 10px 8px 13px}.half .rewards-pics{gap:7px}.half .rewards-pics img{width:25px;height:25px}
+.half .rewards-best+.rewards-btns{margin-left:auto;padding-left:0;border:0}.half .shop-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0}.half .shop-btn svg{display:block}.half .shop-btn .lab{display:none}
+}
+@container now (max-width:675px){.soon:is(.left-1,.left-3){padding:14px}.soon:is(.left-1,.left-3) .slide-text{max-width:none}.soon:is(.left-1,.left-3) strong{font-size:1.3rem}}
+@container now (max-width:500px){.soon:is(.left-1,.left-3) strong{font-size:1.16rem}.soon:is(.left-1,.left-3) .slide-desc{font-size:.84rem}}
 .slide.sim{--t1:rgba(255,246,232,.98);--t2:rgba(253,230,196,.86);--t3:rgba(250,206,150,.12);color:var(--title)}
 .slide-text{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:62%}
 .slide-tag{margin-bottom:9px;padding:4px 11px;border-radius:99px;background:#fff;color:var(--accent-i);font-size:.78rem;font-weight:700}
@@ -180,6 +191,20 @@
 /* Glass on the dashboard. Tiles with a picture or color keep it and get a glass rim laid over their edge; the white cards become clear glass */
 .t3.dash .slide:not(.skel,.skel *)::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),inset 0 0 14px 4px rgba(255,255,255,.42)}
 .t3.dash .slide:not(.skel,.skel *){box-shadow:0 8px 20px rgba(95,80,100,.15),0 1px 4px rgba(95,80,100,.07)}
+/* The living parts of the welcome picture (drawn by welcome.js), lined up with how the picture is cropped */
+.welcome .wf{position:absolute;left:0;top:35%;width:100%;height:auto;aspect-ratio:1590/860;transform:translateY(-35%);overflow:visible;pointer-events:none}
+.wf-flag{transform-box:fill-box;transform-origin:0 50%;animation:wf-flag 1.5s ease-in-out var(--d) infinite alternate}
+.wf-gleam{animation:wf-gleam 6.5s ease-in-out infinite}
+.wf-lids{opacity:0;animation:wf-blink 5.2s linear infinite}
+.wf-joy{opacity:0;transition:opacity .15s}
+.happy .wf-joy,.happy .wf-lids{opacity:1}.happy .wf-lids{animation:none}.happy .wf-shut{opacity:0}
+.wf-wing{transform-box:fill-box;transform-origin:50% 100%;animation:wf-flap .13s ease-in-out infinite alternate}
+@keyframes wf-flag{from{transform:skewY(7deg) scaleX(1.04)}to{transform:skewY(-9deg) scaleX(.86)}}
+@keyframes wf-gleam{0%,70%{transform:translateX(-120px)}85%,100%{transform:translateX(120px)}}
+@keyframes wf-blink{0%,93%,97%,100%{opacity:0}94%,96%{opacity:1}}
+@keyframes wf-flap{from{transform:scaleY(1)}to{transform:scaleY(-.3) translateY(-2px)}}
+@media(max-width:640px){.welcome .wf{aspect-ratio:1200/700}}
+@media(prefers-reduced-motion:reduce){.wf-flag,.wf-gleam,.wf-lids{animation:none}}
 .t3.dash .now-empty{background:var(--glass);border:0;box-shadow:var(--glass-edge)}
 
 /* The header picture has the same glass rim: the welcome picture here, the castle on other pages. On phones it is a backdrop with no edges, so no rim */
@@ -213,7 +238,7 @@
 }
 .t3.story .link-list .big-link .tile{color:#fff}
 .t3.story .big-link:nth-child(5n+3) .tile{background:#a87012}.t3.story .big-link:nth-child(5n+5) .tile{background:#b75a22}.t3.story .big-link:nth-child(5n+4) .tile{background:#5f7a43}
-.explore .link-list{margin-top:6px}
+.explore{grid-column:1/-1}.explore .link-list{margin-top:6px}
 .nav-group{display:flex;flex-direction:column;gap:4px;margin-top:16px}.nav-group p{margin:0;padding:0 13px 3px;color:var(--title);font-size:.84rem;font-weight:700}
 @media(min-width:861px){
 .t3.story main{min-height:calc(100vh - 48px);padding:28px 30px 30px 250px;background:rgba(253,247,243,.84);box-shadow:0 24px 60px rgba(74,60,110,.24),inset 0 0 0 1px rgba(255,255,255,.7);border-radius:34px}
