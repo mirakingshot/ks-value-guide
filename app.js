@@ -4,10 +4,13 @@ const fmtUnit = n => n > 0 && n < 0.001 ? "$" + n.toFixed(6) : fmt(n);
 
 // Loading the sheet and working out item values live in values.js, shared with other sites
 const { num, parseCSV, table, unitValues } = window.KSValues;
-// The popups tab is for packs that belong to an event. Any other pack goes in the packs tab, so one left here is skipped
+// The popups tab is for packs that belong to an event. Any other pack goes in the packs tab, so one left here is skipped.
+// A pack priced 0 is not for sale: it is a free reward for buying the others, with one row per item you can pick
 const get = async name => {
   const d = await window.KSValues.get(name);
-  return name === "popups" ? { popups: d.popups.filter(p => p.event || p.recurring) } : d;
+  if (name !== "popups") return d;
+  const own = d.popups.filter(p => p.event || p.recurring);
+  return { popups: own.filter(p => p.price !== 0), rewards: own.filter(p => p.price === 0) };
 };
 
 window.addEventListener("unhandledrejection", e => {
@@ -96,6 +99,7 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   home: '<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',
   go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
   box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'
@@ -248,6 +252,7 @@ function skeleton(page) {
     document.querySelector("h1").textContent = params.get("e");
     document.querySelector(".eyebrow").innerHTML = `<a href="${page}">${title}</a> / ${esc(params.get("e"))}`;
     document.querySelector(".sub").textContent = "Valued at regular pack prices.";
+    if (TILE_EVENTS.includes(params.get("e").trim().toLowerCase())) return head("Packs", "Tap a pack to see what is inside and what it is worth.") + packs(5).replace(/^.*?(?=<ul)/s, "").replace("item-tiles", "item-tiles few");
     return list(10, '<div class="seg blank"></div>', undefined, txt("What is inside this one"));
   };
   // The loading note is read out by screen readers; the placeholder shapes are not
@@ -544,6 +549,8 @@ const EVENT_SCENES = {
 };
 // Minor events (lowercase name) get a half-width tile after the others. Their picture is 3:2, with the subject at the lower right, and has copies 300, 450, 640 and 900 wide (event-<name>-300.webp) because a browser shrinking the big one that far leaves jagged outlines
 const HALF_EVENTS = ["treasure cove"];
+// Events (lowercase name) whose page shows its packs as tiles instead of a table
+const TILE_EVENTS = ["treasure cove"];
 // Pictures that stand for an event {name, shops, packs}: its own picture, then its best shop items, then the top items of its best packs
 function eventPics(e, m) {
   const items = [...e.shops.flatMap(s => shopData(m, s).order), ...[...e.packs].sort((a, b) => b.ratio - a.ratio).flatMap(p => [...p.lines].sort((a, b) => (b.worth || 0) - (a.worth || 0)))];
@@ -704,46 +711,70 @@ document.addEventListener("load", e => {
   document.querySelectorAll("[data-glow]").forEach(p => { if (p.dataset.glow === src) { p.style.setProperty("--h", GLOW[src][0]); p.style.setProperty("--s", GLOW[src][1]); } });
 }, true);
 // Pack tiles with search, sorting and category chips, used by the Regular packs page. rows: packFamilies(scored, true).
-// ?pack=NAME&price=N in the address opens that pack straight away
-function packShelf(root, rows, title, sort) {
+// ?pack=NAME&price=N in the address opens that pack straight away. plain (optional) is for an event with a few packs: no search or sorting,
+// and a pack without choices opens downward in its tile instead of in the panel
+function packShelf(root, rows, title, sort, plain) {
   rows.forEach(packExtras);
   const cats = [...new Set(rows.map(r => r.category))], sorts = [["name", "Name", 1], ["lo", "Price", 1], ["best", "Best ratio", -1]];
   let cat = "", key = sort, dir = sorts.find(x => x[0] === sort)[2], q = "";
-  root.innerHTML = `<div class="tiles-head"><div><h2>${title}</h2><p>Tap a pack to choose an item and price, and see what it is worth.</p></div>
-    <input type="search" placeholder="Search packs or items" aria-label="Search packs or items">
-    <div class="seg" role="group" aria-label="Sort by">${sorts.map(([k, l]) => `<button type="button" data-k="${k}">${l} <span aria-hidden="true"></span></button>`).join("")}</div></div>
+  root.innerHTML = `<div class="tiles-head"><div><h2>${title}</h2><p>${plain ? "Tap a pack to see what is inside and what it is worth." : "Tap a pack to choose an item and price, and see what it is worth."}</p></div>
+    ${plain ? '<button type="button" class="fold-all">Expand all</button>' : `<input type="search" placeholder="Search packs or items" aria-label="Search packs or items">
+    <div class="seg" role="group" aria-label="Sort by">${sorts.map(([k, l]) => `<button type="button" data-k="${k}">${l} <span aria-hidden="true"></span></button>`).join("")}</div>`}</div>
     ${cats.length > 1 ? `<div class="cat-row" role="group" aria-label="Filter by category">${["", ...cats].map(c => `<button type="button" class="chip" data-cat="${esc(c)}">${c ? esc(c) : "All"} <span class="dim">${c ? rows.filter(r => r.category === c).length : rows.length}</span></button>`).join("")}</div>` : ""}
-    <ul class="item-tiles"></ul>`;
+    <ul class="item-tiles${plain ? " few" : ""}"></ul>`;
   const grid = root.querySelector(".item-tiles");
 
+  const folds = r => plain && r.variants.length === 1;
+  // What is inside, for a tile that opens downward
+  const inside = v => `<div class="more" id="in-${slug(v.name)}"><div><p class="key"><span>What’s inside</span><span>Worth at regular prices</span></p><ul>${v.lines.map(l => `<li><img src="${itemImg(l.item)}" alt="" width="28" height="28" loading="lazy"><span><strong>${esc(l.item)}</strong><span>× ${l.qty.toLocaleString()}<b>${l.worth == null ? "unpriced" : money(l.worth)}</b></span></span></li>`).join("")}</ul>
+    <p>Total worth <b>${money(v.worth)}${v.missing.length ? "+" : ""}</b></p></div></div>`;
   const draw = () => {
     const list = rows.filter(r => (!cat || r.category === cat) && r.find.includes(q))
       .sort((a, b) => (key === "name" ? a.name.localeCompare(b.name, "en", { numeric: true }) : a[key] - b[key]) * dir || a.name.localeCompare(b.name));
     grid.innerHTML = list.map(r => `<li class="item-tile pack-tile"><span class="pic n${r.pics.length}"${glow(r.pics[0])}>${r.pics.map(s => `<img src="${s}" alt="" width="60" height="60" loading="lazy">`).join("")}</span>
-      <button type="button" class="name" data-i="${rows.indexOf(r)}" aria-haspopup="dialog">${esc(r.name)}</button>
-      <span class="src">${r.sum || (cats.length > 1 ? esc(r.category) : "One option")}</span>
-      <span class="foot"><strong>${range(r.lo, r.hi)}</strong><span class="ratio${r.best >= 1.5 ? " good" : ""}">${r.best >= 2 ? twinkle : ""}${r.best.toFixed(2)}x</span></span></li>`).join("") || '<li class="dim none">No packs match that search.</li>';
+      <button type="button" class="name" data-i="${rows.indexOf(r)}" ${folds(r) ? `aria-expanded="false" aria-controls="in-${slug(r.variants[0].name)}"` : 'aria-haspopup="dialog"'}>${esc(r.name)}</button>${folds(r) ? `<span class="soft-btn fold" aria-hidden="true">${icon("down")}</span>` : ""}
+      <span class="src">${r.sum || (plain ? r.items.length + " items" : cats.length > 1 ? esc(r.category) : "One option")}</span>
+      <span class="foot"><strong>${range(r.lo, r.hi)}</strong><span class="ratio${r.best >= 1.5 ? " good" : ""}">${r.best >= 2 ? twinkle : ""}${r.best.toFixed(2)}x</span></span>${folds(r) ? inside(r.variants[0]) : ""}</li>`).join("") || '<li class="dim none">No packs match that search.</li>';
     root.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.k === key; b.setAttribute("aria-pressed", on); b.lastElementChild.textContent = on ? (dir === 1 ? "↑" : "↓") : ""; });
     root.querySelectorAll(".chip").forEach(c => c.dataset.cat === cat ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current"));
   };
-  const openPack = packSheet(root, null, v => history.replaceState(null, "", v ? `?pack=${encodeURIComponent(v.name)}&price=${v.price}` : location.pathname));
+  // On an event's page the address keeps the event
+  const e = new URLSearchParams(location.search).get("e"), at = e ? `?e=${encodeURIComponent(e)}` : "";
+  const openPack = packSheet(root, null, v => history.replaceState(null, "", v ? `${at ? at + "&" : "?"}pack=${encodeURIComponent(v.name)}&price=${v.price}` : location.pathname + at));
 
-  root.querySelector("input").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); draw(); });
+  // Opens or closes tiles, and keeps the "Expand all" button in step
+  const all = root.querySelector(".fold-all"), names = () => [...grid.querySelectorAll(".name[aria-expanded]")], isOpen = b => b.getAttribute("aria-expanded") === "true";
+  const fold = (list, on) => { list.forEach(b => b.setAttribute("aria-expanded", on)); all.textContent = names().every(isOpen) ? "Collapse all" : "Expand all"; };
+  all?.addEventListener("click", () => fold(names(), !names().every(isOpen)));
+
+  root.querySelector("input")?.addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); draw(); });
   root.addEventListener("click", e => {
     const s = e.target.closest(".seg button"), c = e.target.closest(".chip"), t = e.target.closest(".pack-tile .name");
     if (s) { const k = s.dataset.k; dir = k === key ? -dir : sorts.find(x => x[0] === k)[2]; key = k; draw(); }
     if (c) { cat = c.dataset.cat; draw(); }
-    if (t) { const r = rows[+t.dataset.i]; openPack(r, r.levels[0]?.variants[0] || r.variants[0]); }
+    if (t && t.hasAttribute("aria-expanded")) fold([t], !isOpen(t));
+    else if (t) { const r = rows[+t.dataset.i]; openPack(r, r.levels[0]?.variants[0] || r.variants[0]); }
   });
   draw();
   // The same name can be sold at several prices: use the price in the link, else the one that sets an item's value
   const params = new URLSearchParams(location.search);
   const open = (want, price) => {
     const hit = want && rows.find(r => r.variants.some(v => v.name === want));
-    if (hit) { const same = hit.variants.filter(v => v.name === want); openPack(hit, same.find(v => v.price === price) || same.find(v => v.lines.some(l => l.base)) || same[0]); }
+    if (hit && folds(hit)) fold([grid.querySelector(`[data-i="${rows.indexOf(hit)}"]`)], true);
+    else if (hit) { const same = hit.variants.filter(v => v.name === want); openPack(hit, same.find(v => v.price === price) || same.find(v => v.lines.some(l => l.base)) || same[0]); }
   };
   open(params.get("pack"), +params.get("price"));
   return open;
+}
+
+// The free reward for buying every pack of an event: what you can pick, with the most valuable one marked. A number in its name
+// ("Buy all 5 days") is how many packs that takes; once they are all in the sheet, the total for the whole set is shown too
+function rewardCard(el, reward, packs) {
+  const need = +(reward.name.match(/\d+/) || [packs.length])[0], top = Math.max(0, ...reward.lines.map(l => l.worth || 0));
+  const differ = reward.lines.some(l => (l.worth || 0) < top), paid = packs.reduce((a, p) => a + p.price, 0), all = packs.reduce((a, p) => a + p.worth, 0) + top;
+  el.innerHTML = `<section class="card reward"><h2>${esc(reward.name)}, get a free reward</h2><p>${reward.lines.length > 1 ? "Pick one of these once you have every pack." : "You get this once you have every pack."} The dollar amount is what it is worth at regular prices.</p>
+    <ul class="pack-cards">${reward.lines.map(l => { const best = differ && l.worth === top; return `<li><a class="pack-card" href="finder.html?item=${encodeURIComponent(l.item)}"><span class="disc"${glow(itemImg(l.item))}><img src="${itemImg(l.item)}" alt="" width="54" height="54"></span><span class="worth${best ? " good" : ""}">${l.worth == null ? "unpriced" : (best ? "Best, " : "") + money(l.worth)}</span><strong>${esc(l.item)}</strong><span>× ${l.qty.toLocaleString()}</span></a></li>`; }).join("")}</ul>
+    ${packs.length >= need && top ? `<p class="set">All ${need} packs cost <b>${money(paid)}</b> and are worth <b>${money(all)}</b> with the best reward, or <b>${(all / paid).toFixed(2)}x</b>.</p>` : ""}</section>`;
 }
 
 // When the rotational packs are in and out of the store. rules: rows of data/rotation.csv (pack, start, end, every), one per pack:

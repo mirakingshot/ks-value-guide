@@ -6,7 +6,7 @@
 <script src="app.js"></script>
 <script>
 header("recurring.html");
-Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() => ({ events: [] }))]).then(([m, { shops }, { popups }, { events: meta }]) => {
+Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() => ({ events: [] }))]).then(([m, { shops }, { popups, rewards }, { events: meta }]) => {
   const events = new Map();
   const slot = n => {
     const k = n.trim().toLowerCase();
@@ -47,12 +47,16 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   document.title = ev.name + " - Mira’s KS Value Guide";
   document.querySelector("h1").textContent = ev.name;
   document.querySelector(".eyebrow").innerHTML = `<a href="recurring.html">Recurring events</a> / ${esc(ev.name)}`;
-  document.querySelector(".sub").innerHTML = (ev.packs.length ? `Currency shop and pop-up packs for this event` : `Currency shop for this event`) + `, valued at regular pack prices.` +
+  document.querySelector(".sub").innerHTML = (ev.packs.length ? `${ev.shops.length ? "Currency shop and pop-up packs" : "Pop-up packs"} for this event` : `Currency shop for this event`) + `, valued at regular pack prices.` +
     (md ? ` <span class="pill ${st.state === "past" ? "grey" : st.state === "upcoming" ? "amber" : "green"}">${st.label}</span>` : "");
-  body.innerHTML = `<div id="packs"></div>${ev.packs.length && ev.shops.length ? `<h2 class="section-label">Currency shop</h2>` : ""}<div id="shops"></div>
+  body.innerHTML = `<div id="packs"></div><div id="reward"></div>${ev.packs.length && ev.shops.length ? `<h2 class="section-label">Currency shop</h2>` : ""}<div id="shops"></div>
     <p class="note">${ev.packs.length ? "Pack worth is what the same contents cost at regular pack rates. " : ""}${ev.shops.length ? `Percentages compare each item with the best one in the shop${tierCount(ev) ? " or tier" : ""}, and the small number is dollars of value per token. Tap an item to compare it everywhere. Items with no pack price come last.` : ""}</p>`;
-  if (ev.packs.length)
+  if (ev.packs.length && TILE_EVENTS.includes(ev.name.toLowerCase()))
+    packShelf(document.getElementById("packs"), packFamilies(ev.packs), "Packs", "name", true);
+  else if (ev.packs.length)
     render(document.getElementById("packs"), famCols, packFamilies(ev.packs), false, ["Packs", "Click a pack to see what is inside. Packs you pick one of are grouped, so click to compare the options."], ["ratio", -1], famDetail);
+  const free = scorePacks(m, rewards).find(p => p.recurring.trim().toLowerCase() === ev.name.toLowerCase());
+  if (free) rewardCard(document.getElementById("reward"), free, ev.packs);
   const shopsEl = document.getElementById("shops");
   ev.shops.forEach(s => shopCard(shopsEl, m, s));
 });

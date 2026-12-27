@@ -652,3 +652,27 @@ b.sk{display:inline-block;box-sizing:border-box;max-width:100%;height:.72em;over
 .t3.story:not(.dash) .page-head .eyebrow a{color:var(--accent-i)}
 .peek{display:block}
 }
+/* An event's own few packs: slim tiles, everything on one line (picture, name, price, value, arrow) */
+.story .item-tiles.few{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px 14px}
+.story .few .item-tile{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:11px;align-items:center;padding:10px 13px 10px 11px;border-radius:22px;text-align:left}.story .few .item-tile .name::after{border-radius:22px}
+.story .few .item-tile .pic{width:48px;height:48px;margin:0}.story .few .item-tile .pic img{width:30px;height:30px}
+.story .few .item-tile .name{padding:0;font-size:1rem}.few .src{display:none}.few .foot{display:contents}.few .foot strong{color:var(--mute);font-size:.92rem;font-weight:500}
+.few .pic,.few .name,.few .foot>*,.few .item-tile>.fold{grid-row:1}.few .foot strong{grid-column:3}.story .few .pack-tile .ratio{grid-column:4;margin:0;padding:5px 10px}.few .more{grid-column:1/-1}
+/* These tiles open downward to show what is inside, each on its own, with an arrow that flips */
+.story .item-tiles.few{align-items:start}.item-tile .fold{grid-column:5;width:28px;height:28px;pointer-events:none}.item-tile .fold svg{transition:transform .28s cubic-bezier(.32,.72,0,1)}.name[aria-expanded=true]+.fold svg{transform:rotate(180deg)}
+.fold-all{all:unset;box-sizing:border-box;flex:none;padding:9px 16px;border-radius:99px;cursor:pointer;color:var(--title);font-size:.86rem;font-weight:600}.fold-all:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+/* The arrows and "Expand all" are the same clear glass as the search and calendar buttons */
+.item-tile .fold,.fold-all{color:var(--title);background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.4));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 0 6px 1px rgba(255,255,255,.45),0 6px 14px rgba(90,75,80,.1),0 1px 4px rgba(90,75,80,.07);transition:background .2s,box-shadow .2s}
+@media(hover:hover){.item-tile:hover>.fold,.fold-all:hover{color:var(--title);background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.66));box-shadow:inset 0 0 0 1px #fff,0 8px 18px rgba(90,75,80,.16),0 1px 4px rgba(90,75,80,.08)}}
+.more{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1),visibility .32s}.name[aria-expanded=true]~.more{grid-template-rows:1fr;visibility:visible}
+.more>div{min-height:0;overflow:hidden;text-align:left}.more ul{list-style:none;margin:0;padding:0}
+.more li{display:flex;align-items:center;gap:9px;padding:8px 0}.more li>span{flex:1;min-width:0}.story .more li img{flex:none;width:28px;height:28px;object-fit:contain}
+.more strong{display:block;font-size:.84rem;font-weight:600;line-height:1.25}.more li span span,.more p{display:flex;justify-content:space-between;gap:6px;color:var(--mute);font-size:.8rem}.more b{color:var(--title);font-weight:600;font-variant-numeric:tabular-nums}
+.more .key{margin:10px 0 0;padding:10px 0 2px;font-size:.76rem}.more p:not(.key){margin:4px 0 0;padding:10px 0 2px;font-size:.86rem}.more p{border-top:1px solid var(--glass-line)}.more p b{font-weight:700}
+.tiles-head:has(.fold-all){flex-wrap:nowrap}.tiles-head:has(.fold-all)>div{flex:1 1 0}
+@media(prefers-reduced-motion:reduce){.more,.item-tile .fold svg{transition:none}}
+/* The free reward for buying every pack of an event, under its pack tiles */
+#reward:not(:empty){margin-top:26px}.reward h2{margin:0}.reward>p{margin:3px 0 0;color:var(--mute);font-size:.9rem}
+.reward .pack-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 0;padding:20px 0 6px;border-radius:0;background:none;box-shadow:none}.reward .pack-cards li{border:0}
+.reward .set{margin-top:14px;padding-top:14px;border-top:1px solid var(--glass-line);color:var(--title);line-height:1.5}
+@media(max-width:640px){.reward .pack-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
