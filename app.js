@@ -93,7 +93,7 @@ const ICONS = {
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
   star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h0M15.5 8.5h0M12 12h0M8.5 15.5h0M15.5 15.5h0" stroke-width="2.6"/>',
-  game: '<path d="M7.5 7h9a4.5 4.5 0 014.4 3.6l.9 4.6a2.6 2.6 0 01-4.6 2L15.5 15h-7l-1.7 2.2a2.6 2.6 0 01-4.6-2l.9-4.6A4.5 4.5 0 017.5 7z"/><path d="M8.5 9.5v3M7 11h3M15 11h0M17.5 11h0"/>',
+  forecast: '<path d="M4 4v14.5A1.5 1.5 0 005.5 20H20"/><path d="M7.5 15.5l3.2-4 3 2.5 3.3-4"/><path d="M18.5 2.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6L15 6l2.6-.9z" fill="currentColor" stroke-width=".8"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -200,6 +200,7 @@ function header(active) {
     ["build.html", "Pack builder", "calc", "Search for a pack's items, add the price, and see how it compares with regular packs."],
     ["masterlist.html", "Masterlist", "list", "What every upgrade item is worth in dollars, based on regular packs."],
     ["others.html", "Other Pages by Mira", "link", "More Kingshot tools I built.", true],
+    ["https://mirakingshot.github.io/eventsim/", "Mira’s Value Sim", "forecast", ""],
     ["https://mirakingshot.github.io/", "My other projects", "ext", ""]
   ];
   const cur = pages.find(p => p[0] === active);
@@ -210,7 +211,7 @@ function header(active) {
   document.body.insertAdjacentHTML("afterbegin",
     `<aside class="side"><div class="brand">${logo}<span>Mira’s KS<small>Value Guide</small></span></div>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${icon("menu")}</button>
-    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${group("Other", [["https://mirakingshot.github.io/", "My other projects"]])}</nav>
+    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${group("Other", [["https://mirakingshot.github.io/eventsim/", "Mira’s Value Sim"], ["https://mirakingshot.github.io/", "My other projects"]])}</nav>
     <p class="tagline">built on #1584 pack data</p></aside>`);
   // Phones show the painting behind the page (.peek); wider screens show it in the title banner
   const petals = `<span class="petals" aria-hidden="true">${"<i></i>".repeat(6)}</span>`;

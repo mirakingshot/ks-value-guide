@@ -30,8 +30,6 @@ document.querySelector(".page-head h1").textContent = `Good ${hour < 5 || hour >
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 // Time until a date, e.g. "2d 14h", or "14h 27m" on the last day
 const timeLeft = to => { const n = Math.max(0, Math.floor((to - Date.now()) / 6e4)), d = Math.floor(n / 1440), h = Math.floor(n / 60) % 24; return d ? `${d}d ${h}h` : h ? `${h}h ${n % 60}m` : n + "m"; };
-const SIM_HOME = "https://mirakingshot.github.io/eventsim/";
-const DICE = `<svg class="dice" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(-14 50 66)"><rect x="16" y="32" width="68" height="68" rx="17" fill="#fff"/><g fill="#c93f34"><circle cx="34" cy="50" r="6.5"/><circle cx="66" cy="50" r="6.5"/><circle cx="50" cy="66" r="6.5"/><circle cx="34" cy="82" r="6.5"/><circle cx="66" cy="82" r="6.5"/></g></g><g transform="rotate(16 108 50)"><rect x="82" y="24" width="52" height="52" rx="14" fill="#c93f34"/><g fill="#fff"><circle cx="96" cy="38" r="5"/><circle cx="108" cy="50" r="5"/><circle cx="120" cy="62" r="5"/></g></g></svg>`;
 
 document.getElementById("explore").innerHTML = [
   ["event.html", "star", "Seasonal events", "Holiday events with their currency shop and packs."],
@@ -53,7 +51,7 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
     return n < 1 ? "last day" : n === 1 ? "1 day left" : n + " days left";
   };
 
-  // Event banners: every event that is running or coming up (the Featured tab can set its title and text), then simulators
+  // Event banners: every event that is running or coming up (the Featured tab can set its title and text)
   const feats = featured.map((f, i) => {
     let ev = (f.event || "").trim();
     if (!ev) { try { ev = new URL(f.url || "", location.href).searchParams.get("e") || ""; } catch (e) {} }
@@ -75,7 +73,7 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
     return top && top.rank ? `Best buy in the ${s.name}: ${top.item}.` : p ? `Best pack: ${p.name}, worth ${p.ratio.toFixed(2)}x its price.` : "See what is worth buying.";
   };
   // An event's simulator, when it has one, is a second button on its tile
-  const simOf = f => { const e = sims.find(e => k(e.name) === k(f.name)), url = e ? safe(e.simulator) : ""; return url && url !== f.href ? `<a class="sim-btn" href="${esc(url)}"${ext(url)} aria-label="${esc(e.event)} simulator">${icon("game")}<span class="lab"><span>Simulator</span></span></a>` : ""; };
+  const simOf = f => { const e = sims.find(e => k(e.name) === k(f.name)), url = e ? safe(e.simulator) : ""; return url && url !== f.href ? `<a class="sim-btn" href="${esc(url)}"${ext(url)} aria-label="${esc(e.event)} simulator">${icon("forecast")}<span class="lab"><span>Simulator</span></span></a>` : ""; };
   // The whole tile opens the event. The link lies over the tile, so a second button can sit on top of it
   const tile = (cls, href, name, inner, photo) => `<div class="slide ${cls}"${photo ? ` style="--scene:url(${photo})"` : ""}>${href ? `<a class="tile-link" href="${esc(href)}"${ext(href)} aria-label="${esc(name)}"></a>` : ""}${inner}</div>`;
   const slide = (cls, href, tag, title, desc, btn, art, sim = "") => {
@@ -89,7 +87,7 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
     const top = [...f.packs].sort((a, b) => b.ratio - a.ratio)[0], rows = f.shops.length ? f.shops.flatMap(s => shopData(m, s).order).filter(r => r.pct != null).sort((a, b) => b.pct - a.pct) : top ? top.lines.filter(l => l.worth).sort((a, b) => b.worth - a.worth) : [];
     const seen = new Set(), best = rows.filter(r => !seen.has(k(r.item)) && seen.add(k(r.item))).slice(0, 3);
     const st = f.st, on = !st || st.state === "active", to = st && (on ? st.end : st.start);
-    const photo = EVENT_SCENES[k(f.name)], [label, sign] = f.shops.length ? ["Shop", "bag"] : f.packs.length ? ["Packs", "box"] : ["Simulator", "game"];
+    const photo = EVENT_SCENES[k(f.name)], [label, sign] = f.shops.length ? ["Shop", "bag"] : f.packs.length ? ["Packs", "box"] : ["Simulator", "forecast"];
     const inner = `<span class="market${photo ? " photo" : ""}">${photo ? `<img class="scene-pic"${half(f) ? ` srcset="${[300, 450, 640, 900].map(w => `${photo.replace(".webp", `-${w}.webp`)} ${w}w`).join(", ")}" sizes="300px"` : ""} src="${photo}" alt="">` : eventScene(f.name, eventPics(f, m)[0])}<span class="slide-text"><strong>${esc(f.title)}</strong><span class="slide-desc">${esc(about(f))}</span>${to ? `<span class="ends">${CLOCK}<span>${on ? "" : "Starts in "}<b data-to="${+to}">${timeLeft(to)}</b>${on ? " left" : ""}</span></span>` : ""}</span></span>
       <span class="rewards">${best.length ? `${icon("gift")}<span class="rewards-best"><span class="rewards-name">${f.shops.length ? "Top value" : "Best pack"}</span><span class="rewards-pics">${best.map(r => `<img src="${itemImg(r.item)}" alt="${esc(r.item)}" title="${esc(r.item)}" width="28" height="28">`).join("")}</span></span>` : ""}<span class="rewards-btns"><a class="shop-btn" href="${esc(f.href)}"${ext(f.href)} tabindex="-1" aria-hidden="true">${icon(sign)}<span class="lab"><span>${label}</span></span></a>${simOf(f)}</span></span>`;
     return tile("event has-shop" + (half(f) ? " half" : ""), f.href, `${f.title} ${label.toLowerCase()}`, inner, photo);
@@ -97,13 +95,14 @@ Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catc
   const when = st => [eventWhen(st), daysLeft(st)].filter(Boolean).join(", ");
   const starting = f => f.st && f.st.state === "upcoming", later = shownEvents.filter(starting).length;
   $("now-h").textContent = later && later === shownEvents.length ? "Coming up" : later ? "Active and upcoming events" : "Active events";
-  // Rows are four quarters wide: a tile takes two and a half-size one takes one. "Coming soon" fills what is left of the last row, so there is never a gap or a lone wide tile
-  const halves = shownEvents.filter(half), left = (4 - (2 * (shownEvents.length + !sims.length) - halves.length) % 4) % 4;
+  // Rows are four quarters wide: a tile takes two and a half-size one takes one. "Coming soon" fills what is left of the last row, so there is never a gap or a lone wide tile. Half-size tiles go last
+  const halves = shownEvents.filter(half), left = (4 - (2 * shownEvents.length - halves.length) % 4) % 4;
+  const tiles = list => list.map(f => f.shops.length || EVENT_SCENES[k(f.name)] ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
+      `<span class="slide-art" aria-hidden="true">${[...eventPics(f, m), "images/idk.png"].slice(0, 3).map(p => `<img src="${p}" alt="">`).join("")}</span>`, simOf(f))).join("");
   $("now").querySelector(".banners").innerHTML =
-    ([...shownEvents.filter(f => !half(f)), ...halves].map(f => f.shops.length || EVENT_SCENES[k(f.name)] ? market(f) : slide("event", f.href, f.st ? when(f.st) : f.badge, f.title, about(f), sims.some(e => safe(e.simulator) === f.href) ? "Try the simulator" : "See what it’s worth",
-      `<span class="slide-art" aria-hidden="true">${[...eventPics(f, m), "images/idk.png"].slice(0, 3).map(p => `<img src="${p}" alt="">`).join("")}</span>`, simOf(f))).join("") ||
+    (shownEvents.length ? tiles(shownEvents.filter(f => !half(f))) :
       '<p class="now-empty">No events running right now. Look back at past <a href="event.html">seasonal</a> and <a href="recurring.html">recurring</a> events.</p>') +
-    (sims.length ? "" : slide("sim", SIM_HOME, "", "Event simulators", "See what you would likely spend on chance-based events.", "Browse simulators", DICE)) +
+    tiles(halves) +
     (left ? `<div class="slide soon left-${left}"><span class="slide-text"><strong>Coming soon</strong><span class="slide-desc">The next event will show up here.</span></span></div>` : "");
   // The item pictures sit above the tile's link so their names show on hover; a click on one still opens the event
   $("now").addEventListener("click", e => { if (e.target.closest(".rewards-pics")) e.target.closest(".slide").querySelector(".tile-link")?.click(); });

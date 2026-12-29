@@ -39,7 +39,7 @@
   background:linear-gradient(145deg,rgba(255,255,255,var(--g1,.74)),rgba(255,255,255,var(--g2,.3)) 55%,rgba(255,255,255,var(--g3,.5)));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 1px 1.5px 1px rgba(255,255,255,.9),inset -1px -2px 4px rgba(255,255,255,.4),0 6px 18px rgba(74,60,110,.2);
   -webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5)}
-.t3.story :is(.menu-btn,.floatbar .bell)[aria-expanded=true],.slide.sim .slide-go{color:#fff;background:var(--plum);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 1px 1.5px 1px rgba(255,255,255,.6),0 8px 20px rgba(67,80,143,.3)}
+.t3.story :is(.menu-btn,.floatbar .bell)[aria-expanded=true]{color:#fff;background:var(--plum);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 1px 1.5px 1px rgba(255,255,255,.6),0 8px 20px rgba(67,80,143,.3)}
 .t3.story :is(.menu-btn,.floatbar .bell):focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:none}
 .t3.story .floatbar .badge{border-color:#fff}
 /* Shop and item circles: raised cream in a pressed-in ring, like the ones on the pack tiles */
@@ -103,23 +103,25 @@
   background:linear-gradient(145deg,rgba(226,243,255,.24),rgba(190,218,255,.12) 55%,rgba(214,236,255,.18));
   box-shadow:inset 0 0 0 1px rgba(232,246,255,.3),inset 0 1px 1px rgba(255,255,255,.4),0 3px 10px rgba(28,40,100,.16);
   -webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(.88);backdrop-filter:blur(7px) saturate(1.5) brightness(.88)}
-/* A tile with a painted picture takes one dark color from it (--name) for the title, time, label and buttons, and a pale tint of it (--pale) for the title's edge and glow. Add a line here for a picture that should not be navy */
+/* A tile with a painted picture takes one dark color from it (--name) for the time, label, buttons and the title's outline and soft shadow, and a pale tint of it (--pale) for the title's letters. Add a line here for a picture that should not be navy */
 .has-shop:has(.photo){--name:#35417a;--pale:#e4e8ff;--plum:var(--name);--plum-on:color-mix(in srgb,var(--name) 82%,#000)}
 .has-shop:has([src*=alchemy]){--name:#5a2b82;--pale:#f9e3fd}
-.has-shop:has([src*=finders]){--name:#6e3f2a;--pale:#fff3e2}
+.has-shop:has([src*=finders],[src*=treasure]){--name:#6e3f2a;--pale:#fff3e2}
 .has-shop:has([src*=fantasy]){--name:#7a2d5c;--pale:#ffe8f4}
-.has-shop:has([src*=buccaneer],[src*=blizzard],[src*=icefire]){--pale:#dfeeff}
+.has-shop:has([src*=buccaneer],[src*=icefire]){--pale:#dfeeff}
+.has-shop:has([src*=blizzard]){--name:#1c69a8;--pale:#eaf7ff}
 .has-shop:has(.photo) .rewards{color:var(--name)}
 .has-shop .photo .slide-desc{display:none}.has-shop .photo strong{max-width:6em;font:800 1.66rem/1.08 Nunito,Outfit,sans-serif;letter-spacing:.005em}
-/* Winter of Plenty still has a dark sky, so it keeps white lettering */
+.has-shop .photo .slide-text>strong{color:var(--pale);-webkit-text-stroke:4px var(--name);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 2px 5px color-mix(in srgb,var(--name) 75%,transparent),0 4px 14px color-mix(in srgb,var(--name) 60%,transparent)}
+/* Winter of Plenty still has a dark sky, so it keeps white lettering for the time */
 .has-shop:not(:has([src*=winter])) .photo{--sky:#dfe6fb;--veil:transparent}
-.has-shop:not(:has([src*=winter])) .photo .slide-text>*{color:var(--name);text-shadow:0 0 8px var(--pale),0 0 18px var(--pale),0 0 28px var(--pale)}
-.has-shop:not(:has([src*=winter])) .photo strong{-webkit-text-stroke:3.5px var(--pale);paint-order:stroke fill;stroke-linejoin:round}
-.has-shop:not(:has([src*=winter])) .photo .slide-text .ends{text-shadow:none;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 10px rgba(80,50,70,.08);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.has-shop:not(:has([src*=winter])) .photo .slide-text .ends{color:var(--name);text-shadow:none;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 10px rgba(80,50,70,.08);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .ends b{font-weight:inherit;font-variant-numeric:tabular-nums}.dash .ends>svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1}
 .dash :where(.ends,.rewards)>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--plum);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* The bar is see-through white over the calm lower left of the event's own picture (or its sky), so it suits any colors. The glass is its own layer: on the bar itself it would trap the buttons under the tile's link */
 .rewards::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.66);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}.rewards>*{position:relative}
+/* The bar and its glass follow the tile's rounded foot; the tile's own clipping misses the blur */
+.has-shop .rewards,.has-shop .rewards::before{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .rewards{position:relative;display:flex;align-items:center;gap:9px;padding:8px 12px 8px 18px;color:var(--title);font-size:.92rem;font-weight:600}
 .rewards-best{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px}.rewards-name{white-space:nowrap}.rewards-pics{position:relative;z-index:2;display:flex;gap:10px;cursor:pointer}
 .rewards-pics img{width:28px;height:28px;object-fit:contain}
@@ -146,21 +148,20 @@
 @media(max-width:350px){.dash .rewards>svg{display:none}.rewards{gap:7px;padding-left:16px;font-size:.86rem}.rewards-pics{gap:6px}.shop-btn,.sim-btn{padding:6px 11px;font-size:.8rem}.rewards-btns{gap:6px}.rewards:has(.sim-btn){padding:7px 10px 7px 14px}.rewards-best+.rewards-btns{padding-left:10px}}
 /* Half-size tile: the time sits at the foot of the picture, right above the bar. Under 250px wide it keeps only the pictures and a round button there */
 .half .market{align-items:flex-start}.half .scene-pic{object-position:100% 60%}.half .slide-text{position:static}.half .slide-text strong{position:relative}.half .rewards{padding-left:15px}
-.has-shop.half .photo strong{font-size:1.5rem}.has-shop.half .photo .slide-text .ends{position:absolute;left:12px;bottom:9px;margin:0;padding:5px 11px 5px 9px;gap:5px;font-size:.78rem;background:rgba(255,255,255,.72)}
+.has-shop.half .photo .slide-text>strong{font-size:1.5rem;-webkit-text-stroke-width:3px}.has-shop.half .photo .slide-text .ends{position:absolute;left:12px;bottom:9px;margin:0;padding:5px 11px 5px 9px;gap:5px;font-size:.78rem;background:rgba(255,255,255,.72)}
 @container(max-width:250px){
 .half .market.photo{min-height:140px;padding:12px 13px}.half .scene-pic{object-position:88% 100%}
-.has-shop.half .photo strong{font-size:1.16rem;-webkit-text-stroke-width:3px}.has-shop.half .photo .slide-text .ends{left:8px;bottom:7px;padding:3px 9px 3px 7px;gap:4px;font-size:.72rem}.dash .half .ends>svg{width:13px;height:13px}
+.has-shop.half .photo .slide-text>strong{font-size:1.16rem}.has-shop.half .photo .slide-text .ends{left:8px;bottom:7px;padding:3px 9px 3px 7px;gap:4px;font-size:.72rem}.dash .half .ends>svg{width:13px;height:13px}
 .half .rewards>svg,.half .rewards-name{display:none}.half .rewards{gap:6px;padding:8px 10px 8px 13px}.half .rewards-pics{gap:7px}.half .rewards-pics img{width:25px;height:25px}
 .half .rewards-best+.rewards-btns{margin-left:auto;padding-left:0;border:0}.half .shop-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0}.half .shop-btn svg{display:block}.half .shop-btn .lab{display:none}
 }
+@container(max-width:145px){.half .rewards{gap:4px;padding:8px 8px 8px 9px}.half .rewards-pics{gap:3px}.half .rewards-pics img{width:22px;height:22px}}
 @container now (max-width:675px){.soon:is(.left-1,.left-3){padding:14px}.soon:is(.left-1,.left-3) .slide-text{max-width:none}.soon:is(.left-1,.left-3) strong{font-size:1.3rem}}
 @container now (max-width:500px){.soon:is(.left-1,.left-3) strong{font-size:1.16rem}.soon:is(.left-1,.left-3) .slide-desc{font-size:.84rem}}
-.slide.sim{--t1:rgba(255,246,232,.98);--t2:rgba(253,230,196,.86);--t3:rgba(250,206,150,.12);color:var(--title)}
 .slide-text{position:relative;display:flex;flex-direction:column;align-items:flex-start;max-width:62%}
 .slide-tag{margin-bottom:9px;padding:4px 11px;border-radius:99px;background:#fff;color:var(--accent-i);font-size:.78rem;font-weight:700}
 .slide strong{font-size:1.5rem;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
 .slide-desc{margin-top:6px;font-size:.88rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.slide.sim .slide-desc{color:#604a45}
 .slide-go{display:inline-flex;align-items:center;gap:10px;margin-top:13px;padding:8px 15px;border-radius:99px;color:#fff;font-size:.86rem;font-weight:600;white-space:nowrap;transition:background .2s}
 .slide.event .slide-go{--g1:.4;--g2:.14;--g3:.26}
 .dash .slide-go>svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
@@ -170,7 +171,6 @@
 .slide-art img:nth-child(1){z-index:1;left:26%;top:15%;width:48%}
 .slide-art img:nth-child(2){left:9%;bottom:0;width:32%;rotate:-10deg;animation-delay:-1.6s}
 .slide-art img:nth-child(3){z-index:2;right:0;bottom:0;width:31%;rotate:8deg;animation-delay:-3s}
-.slide .dice{position:absolute;right:22px;top:50%;translate:0 -50%;width:min(31%,150px)}
 
 /* Poppy petals drifting across the welcome picture */
 .petals i{position:absolute;top:-4%;left:var(--x);width:clamp(7px,1.1vw,13px);aspect-ratio:1.4;border-radius:90% 15% 90% 15%;background:linear-gradient(140deg,#f58a78,#dd4b41);opacity:0;animation:petal var(--t) linear var(--d) infinite}
@@ -261,9 +261,9 @@
 .t3.story #search-btn[aria-expanded=true]::after{color:#fff}
 .t3.story #search-btn:active{transform:none}
 }
-/* My other projects: under its own heading in the phone menu, alone at the foot of the side nav on a computer */
+/* Mira's Value Sim and My other projects: under their own heading in the phone menu, at the foot of the side nav on a computer */
 @media(max-width:860px){.t3.story .side nav a.ext{margin-left:0;font-size:inherit}}
-@media(min-width:861px){.nav-group:last-child{display:contents}.nav-group:last-child p{display:none}}
+@media(min-width:861px){.nav-group:last-child{display:contents}.nav-group:last-child p{display:none}.t3.story .side nav a.ext+a.ext{margin-top:0}}
 @media(min-width:861px) and (max-height:700px){.t3.story .brand{padding-bottom:6px}.t3.story .side nav a{padding-block:7px}.nav-group{margin-top:8px}}
 @media(max-width:1180px){
 .board{grid-template-columns:minmax(0,1fr)}
