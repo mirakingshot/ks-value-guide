@@ -110,12 +110,13 @@
 .has-shop:has([src*=fantasy]){--name:#7a2d5c;--pale:#ffe8f4}
 .has-shop:has([src*=buccaneer],[src*=icefire]){--pale:#dfeeff}
 .has-shop:has([src*=blizzard]){--name:#1c69a8;--pale:#eaf7ff}
+.has-shop:has([src*=new-year]){--name:#47308a;--pale:#f3eaff}
 .has-shop:has(.photo) .rewards{color:var(--name)}
 .has-shop .photo .slide-desc{display:none}.has-shop .photo strong{max-width:6em;font:800 1.66rem/1.08 Nunito,Outfit,sans-serif;letter-spacing:.005em}
 .has-shop .photo .slide-text>strong{color:var(--pale);-webkit-text-stroke:4px var(--name);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 2px 5px color-mix(in srgb,var(--name) 75%,transparent),0 4px 14px color-mix(in srgb,var(--name) 60%,transparent)}
-/* Winter of Plenty still has a dark sky, so it keeps white lettering for the time */
-.has-shop:not(:has([src*=winter])) .photo{--sky:#dfe6fb;--veil:transparent}
-.has-shop:not(:has([src*=winter])) .photo .slide-text .ends{color:var(--name);text-shadow:none;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 10px rgba(80,50,70,.08);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+/* Winter of Plenty and New Year have a dark sky, so they keep white lettering for the time */
+.has-shop:not(:has([src*=winter],[src*=new-year])) .photo{--sky:#dfe6fb;--veil:transparent}
+.has-shop:not(:has([src*=winter],[src*=new-year])) .photo .slide-text .ends{color:var(--name);text-shadow:none;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 10px rgba(80,50,70,.08);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .ends b{font-weight:inherit;font-variant-numeric:tabular-nums}.dash .ends>svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1}
 .dash :where(.ends,.rewards)>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--plum);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* The bar is see-through white over the calm lower left of the event's own picture (or its sky), so it suits any colors. The glass is its own layer: on the bar itself it would trap the buttons under the tile's link */

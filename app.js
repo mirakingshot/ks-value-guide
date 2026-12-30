@@ -546,6 +546,7 @@ const EVENT_SCENES = {
   "adventure stall": "images/event-adventure-stall.webp",
   "fantasy theater": "images/event-fantasy-theater.webp",
   "icefire showdown": "images/event-icefire-showdown.webp",
+  "new year event": "images/event-new-year.webp",
   "treasure cove": "images/event-treasure-cove.webp"
 };
 // Minor events (lowercase name) get a half-width tile after the others. Their picture is 3:2, with the subject at the lower right, and has copies 300, 450, 640 and 900 wide (event-<name>-300.webp) because a browser shrinking the big one that far leaves jagged outlines
