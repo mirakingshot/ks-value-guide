@@ -43,7 +43,10 @@ document.getElementById("explore").innerHTML = [
 
 Promise.all([get("featured").catch(() => ({ featured: [] })), get("events").catch(() => ({ events: [] })), unitValues().catch(() => ({})), get("shops").catch(() => ({ shops: [] })), get("popups").catch(() => ({ popups: [] })), get("packs").catch(() => ({ packs: [] }))])
 .then(([{ featured }, { events }, m, { shops }, { popups }, { packs: regular }]) => {
-  const packs = scorePacks(m, popups), order = (a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || a.i - b.i;
+  const packs = scorePacks(m, popups);
+  // Running events first, in the order of the sheet, then upcoming ones by which starts soonest
+  const startsAt = e => e.st && e.st.state === "upcoming" ? +e.st.start : 0;
+  const order = (a, b) => stateRank[a.st ? a.st.state : "active"] - stateRank[b.st ? b.st.state : "active"] || startsAt(a) - startsAt(b) || a.i - b.i;
   const belongs = name => x => !!name && (k(x.event) === k(name) || k(x.recurring) === k(name));
     const daysLeft = st => {
     if (!st || st.state !== "active" || !st.end) return "";
