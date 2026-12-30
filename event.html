@@ -47,7 +47,7 @@ Promise.all([unitValues(), get("shops"), get("popups"), get("events").catch(() =
   document.querySelector("h1").textContent = ev.name;
   document.querySelector(".eyebrow").innerHTML = `<a href="event.html">Seasonal events</a> / ${esc(ev.name)}`;
   document.querySelector(".sub").innerHTML = `Currency shop and pop-up packs for this event, valued at regular pack prices. <span class="pill ${st.state === "past" ? "grey" : st.state === "upcoming" ? "amber" : "green"}">${st.label}</span>`;
-  body.innerHTML = `<div id="packs"></div>${ev.packs.length ? '<h2 class="section-label">Currency shop</h2>' : ""}<div id="shops"></div>
+  body.innerHTML = `<div id="packs"></div>${ev.packs.length ? '<h2 class="section-label">Currency shop</h2>' : ""}${ev.shops.length && SHOP_NOTICES[ev.name.toLowerCase()] ? `<p class="shop-notice">${icon("info")}<span><strong>${esc(SHOP_NOTICES[ev.name.toLowerCase()][0])}</strong> ${esc(SHOP_NOTICES[ev.name.toLowerCase()][1])}</span></p>` : ""}<div id="shops"></div>
     <p class="note">${ev.packs.length ? "Pack worth is what the same contents cost at regular pack rates. " : ""}${ev.shops.length ? "Percentages compare each item with the best one in the shop, and the small number is dollars of value per token. Tap an item to compare it everywhere. Items with no pack price come last." : ""}</p>`;
   if (ev.packs.length)
     render(document.getElementById("packs"), famCols, packFamilies(ev.packs), false, ["Packs", "Click a pack to see what is inside. Packs you pick one of are grouped, so click to compare the options."], ["ratio", -1], famDetail);

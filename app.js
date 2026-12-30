@@ -102,6 +102,7 @@ const ICONS = {
   down: '<path d="M6 9l6 6 6-6"/>',
   box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h0"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -548,6 +549,10 @@ const EVENT_SCENES = {
   "icefire showdown": "images/event-icefire-showdown.webp",
   "new year event": "images/event-new-year.webp",
   "treasure cove": "images/event-treasure-cove.webp"
+};
+// Events (lowercase name) with a message above their shop: [heading, text]. Take the line out once the real values are in the sheet
+const SHOP_NOTICES = {
+  "new year event": ["These are not the real values", "They will be updated when the event is live."]
 };
 // Minor events (lowercase name) get a half-width tile after the others. Their picture is 3:2, with the subject at the lower right, and has copies 300, 450, 640 and 900 wide (event-<name>-300.webp) because a browser shrinking the big one that far leaves jagged outlines
 const HALF_EVENTS = ["treasure cove"];

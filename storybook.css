@@ -677,3 +677,8 @@ b.sk{display:inline-block;box-sizing:border-box;max-width:100%;height:.72em;over
 .reward .pack-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 0;padding:20px 0 6px;border-radius:0;background:none;box-shadow:none}.reward .pack-cards li{border:0}
 .reward .set{margin-top:14px;padding-top:14px;border-top:1px solid var(--glass-line);color:var(--title);line-height:1.5}
 @media(max-width:640px){.reward .pack-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* A message above an event shop, such as values that are not final */
+.shop-notice{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:16px 20px;border-radius:24px;background:#ffe9b0;box-shadow:0 6px 16px rgba(120,85,20,.14);color:#5c3d0c;line-height:1.4}
+.shop-notice strong{display:block;font-size:1.2rem;font-weight:700;line-height:1.25}
+.shop-notice svg{flex:none;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
