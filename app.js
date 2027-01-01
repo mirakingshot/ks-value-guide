@@ -192,7 +192,7 @@ function lanternPlay(head) {
 function header(active) {
   document.body.classList.add("t3", "story");
   const pages = [
-    ["index.html", "Dashboard", "home", "Track what Kingshot packs, shops and events are really worth."],
+    ["index.html", "Home", "home", "Track what Kingshot packs, shops and events are really worth."],
     ["event.html", "Seasonal events", "star", "Holiday and limited-time events, each with its currency shop and pop-up packs."],
     ["recurring.html", "Recurring events", "repeat", "Events that come back on a rotation, with their currency shops ranked by dollars of value per token and their pop-up packs."],
     ["shops.html", "Permanent event shops", "bag", "Currency shops that are always available, ranked by dollars of value per token."],
@@ -212,7 +212,7 @@ function header(active) {
   document.body.insertAdjacentHTML("afterbegin",
     `<aside class="side"><div class="brand">${logo}<span>Mira’s KS<small>Value Guide</small></span></div>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${icon("menu")}</button>
-    <nav id="site-nav" aria-label="Pages">${link("index.html", "Dashboard")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${group("Other", [["https://mirakingshot.github.io/eventsim/", "Mira’s Value Sim"], ["https://mirakingshot.github.io/", "My other projects"]])}</nav>
+    <nav id="site-nav" aria-label="Pages">${link("index.html", "Home")}${group("Events", [["shops.html", "Permanent"], ["recurring.html", "Recurring"], ["event.html", "Seasonal"]])}${group("Items & Packs", [["packs.html", "All Packs"], ["build.html", "Pack Builder"], ["masterlist.html", "All Items"], ["finder.html", "Item Finder"]])}${group("Other", [["https://mirakingshot.github.io/eventsim/", "Mira’s Value Sim"], ["https://mirakingshot.github.io/", "My other projects"]])}</nav>
     <p class="tagline">built on #1584 pack data</p></aside>`);
   // Phones show the painting behind the page (.peek); wider screens show it in the title banner
   const petals = `<span class="petals" aria-hidden="true">${"<i></i>".repeat(6)}</span>`;
@@ -261,7 +261,7 @@ function skeleton(page) {
   const put = (el, html) => { el.innerHTML = `<div class="skel"><span class="skel-note" role="status">Loading…</span><div aria-hidden="true">${html}</div></div>`; el.hidden = false; };
   ({
     "index.html": () => {
-      $("now").querySelector(".banners").innerHTML = '<span class="skel-note" role="status">Loading events…</span>' + times(2, `<div class="slide has-shop skel" aria-hidden="true"><span class="market photo"><span class="slide-text"><strong>${txt("Name of event")}</strong><span class="ends">${txt("2d 10h left")}</span></span></span><span class="rewards"><span class="rewards-best"><span class="rewards-name">Top value</span><span class="rewards-pics">${times(3, '<i class="sk"></i>')}</span></span><span class="rewards-btns"><span class="shop-btn"><span class="lab"><span>Shop</span></span></span><span class="sim-btn"><span class="lab"><span>Simulator</span></span></span></span></span></div>`);
+      $("now").querySelector(".banners").innerHTML = '<span class="skel-note" role="status">Loading events…</span>' + times(2, `<div class="slide has-shop skel" aria-hidden="true"><span class="market photo"><span class="slide-text"><strong>${txt("Name of event")}</strong><span class="ends">${txt("2d 10h left")}</span></span></span><span class="rewards"><span class="rewards-best"><span class="rewards-name">${txt("Top value")}</span><span class="rewards-pics">${times(3, '<i class="sk"></i>')}</span></span><span class="rewards-btns"><span class="shop-btn"><span class="lab"><span>Shop</span></span></span><span class="sim-btn"><span class="lab"><span>Simulator</span></span></span></span></span></div>`);
       put($("top-packs"), `<div class="row-head"><h2>Best packs right now</h2><a>See all</a></div><ul class="pack-cards">${times(4, `<li><div class="pack-card"><span class="disc sk-disc"></span><span class="worth">${txt("2.00x")}</span><strong>${txt("Name of pack")}</strong><span>${txt("$4.99")}</span></div></li>`)}</ul>`);
       put($("shop-strip"), `<div class="row-head"><h2>Permanent event shops</h2><a>See all</a></div><div class="shop-row">${times(7, `<a><span class="sk-disc"></span><b>${txt("Shop name")}<small>${txt("Best buy: name of item")}</small></b></a>`)}</div>`);
     },
