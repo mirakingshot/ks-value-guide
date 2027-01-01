@@ -63,7 +63,7 @@
       // sets: how many times the pack gives that qty (3 sets of 80 = 240). Blank means once
       const g = groups.get(id), sets = num(r.sets), q = num(r.qty) * (name !== "shops" && sets > 0 ? sets : 1);
       if (yes(r.available)) g.available = true;
-      g.list.push(name === "shops" ? { item: r.item, tokens: num(r.tokens), qty: q > 0 ? q : 1, tier: r.tier || "", pick: yes(r.pick), f2p: yes(r.f2p || r["f2p pick"]) }
+      g.list.push(name === "shops" ? { item: r.item, tokens: num(r.tokens), qty: q > 0 ? q : 1, tier: r.tier || "", pick: yes(r.pick), f2p: yes(r.f2p || r["f2p pick"]), limit: String(r.limits || r.limit || "").trim() }
         : name === "packs" ? { item: r.item, qty: q, base: yes(r.base), value: num(r.value) } : { item: r.item, qty: q });
     }
     if (name === "shops") return { shops: [...groups.values()].map(g => ({ name: g.name, event: g.event, recurring: g.recurring, items: g.list })) };

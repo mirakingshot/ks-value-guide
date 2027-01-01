@@ -469,7 +469,7 @@ function shopView(m, s) {
   const rows = s.items.map(x => {
     const u = m[x.item] ? m[x.item].unit : null;
     const qty = x.qty || 1, value = u == null ? null : u * qty;
-    return { item: x.item, tier: x.tier, tokens: x.tokens, qty, unit: u, value, perToken: value == null ? null : value / x.tokens, pick: !!x.pick, f2p: !!x.f2p };
+    return { item: x.item, tier: x.tier, tokens: x.tokens, qty, unit: u, value, perToken: value == null ? null : value / x.tokens, pick: !!x.pick, f2p: !!x.f2p, limit: x.limit || "" };
   });
   const best = Math.max(0, ...rows.map(r => r.perToken || 0));
   rows.forEach(r => (r.pct = r.perToken == null ? null : r.perToken / best));
@@ -501,13 +501,15 @@ function shopData(m, s) {
   const tiers = shopTiers(s).map(g => ({ tier: g.tier || "Other", ...shopView(m, { ...s, items: g.items }) })), all = shopView(m, s);
   return { name: s.name, tiers: tiers.length > 1 ? tiers : [], all, order: [...all.rows].sort((a, b) => (a.rank || Infinity) - (b.rank || Infinity)) };
 }
+// How many times a shop item can be bought, from the limits column of the shops tab; nothing when it is blank
+const buyLimit = r => r.limit ? `, limit ${isFinite(r.limit) ? (+r.limit).toLocaleString() : esc(r.limit)}` : "";
 // The numbered item list used by the permanent and event shops. show(shopData) fills the view; the chosen sort is kept
 function shopList(view) {
   const sorts = [["perToken", "Best value", -1], ["tokens", "Tokens", 1], ["item", "Name", 1]];
   let shop, tier = -1, key = "perToken", dir = -1;
   const paint = () => {
     const v = tier < 0 ? shop.all : shop.tiers[tier], x = r => key === "item" ? r.item.toLowerCase() : r[key];
-    const cost = r => `${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${tier < 0 && r.tier ? ", " + esc(r.tier) : ""}`;
+    const cost = r => `${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${tier < 0 && r.tier ? ", " + esc(r.tier) : ""}${buyLimit(r)}`;
     const tags = r => r.pick || r.f2p ? `<span class="mpicks">${pickTags(r)}</span>` : "";
     const link = r => "finder.html?item=" + encodeURIComponent(r.item);
     const list = [...v.rows].sort((a, b) => x(a) == null ? 1 : x(b) == null ? -1 : (x(a) > x(b) ? 1 : x(a) < x(b) ? -1 : 0) * dir);
@@ -550,10 +552,8 @@ const EVENT_SCENES = {
   "new year event": "images/event-new-year.webp",
   "treasure cove": "images/event-treasure-cove.webp"
 };
-// Events (lowercase name) with a message above their shop: [heading, text]. Take the line out once the real values are in the sheet
-const SHOP_NOTICES = {
-  "new year event": ["These are not the real values", "They will be updated when the event is live."]
-};
+// Events (lowercase name) with a message above their shop, for when the real values are not in the sheet yet: "event name": ["Heading", "Text"]
+const SHOP_NOTICES = {};
 // Minor events (lowercase name) get a half-width tile after the others. Their picture is 3:2, with the subject at the lower right, and has copies 300, 450, 640 and 900 wide (event-<name>-300.webp) because a browser shrinking the big one that far leaves jagged outlines
 const HALF_EVENTS = ["treasure cove"];
 // Events (lowercase name) whose page shows its packs as tiles instead of a table

@@ -153,7 +153,7 @@ Promise.all([unitValues(), get("packs").catch(() => ({ packs: [] })), get("popup
     if (shopRows.length)
       rankList(shopsEl, "Best shops", `${count(shopRows.length, everything ? "offer" : "open offer")}. The score compares it with the best item in that shop.`, shopRows, [["pct", "Best value", -1], ["shop", "Shop", 1]], r => ({
         pic: r.pic, name: r.shop,
-        info: `<span class="dim">${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${r.tier ? ", " + esc(r.tier) : ""}${r.rank ? `, #${r.rank} of ${r.of} in shop` : ""}</span>${r.pick || r.f2p || r.where !== "Permanent shop" ? `<span class="mpicks">${r.where !== "Permanent shop" && k(r.where) !== k(r.shop) ? `<span class="pill ${r.on ? "green" : "grey"}">${esc(r.where)}</span>` : ""}${away(r)}${pickTags(r)}</span>` : ""}`,
+        info: `<span class="dim">${r.tokens.toLocaleString()} tokens${r.qty !== 1 ? " for " + r.qty.toLocaleString() : ""}${r.tier ? ", " + esc(r.tier) : ""}${buyLimit(r)}${r.rank ? `, #${r.rank} of ${r.of} in shop` : ""}</span>${r.pick || r.f2p || r.where !== "Permanent shop" ? `<span class="mpicks">${r.where !== "Permanent shop" && k(r.where) !== k(r.shop) ? `<span class="pill ${r.on ? "green" : "grey"}">${esc(r.where)}</span>` : ""}${away(r)}${pickTags(r)}</span>` : ""}`,
         score: r.pct == null ? null : Math.round(r.pct * 100) + "%", fill: r.pct || 0, under: fmt(r.perToken, 6)
       }), shopSort);
     else shopsEl.innerHTML = `<h2>Best shops</h2><p class="dim">${everything ? `No shop sells ${esc(item)}.` : `No open shop sells ${esc(item)} right now.${more(shopsWith, shopRows)}`}</p>`;
